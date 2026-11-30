@@ -1,5 +1,9 @@
 # IT- og Forretningsudvikling
 
+
+[Svømmeklubben Delfinen Præsentation.pdf](https://github.com/user-attachments/files/35507529/Svommeklubben.Delfinen.Praesentation.pdf)
+
+
 <img width="1920" height="1080" alt="Svømmeklubben Delfinen" src="https://github.com/user-attachments/assets/199f188f-b377-460f-8afd-fa6204f2a936" />
 <img width="1920" height="1080" alt="Indholdsfortegnelse" src="https://github.com/user-attachments/assets/03a6a841-9214-42f8-84e0-ffa9187b987f" />
 <img width="1920" height="1080" alt="Interessent Matrix" src="https://github.com/user-attachments/assets/086f4abc-2752-4d3f-856c-c88997805ffe" />
