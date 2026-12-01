@@ -24,6 +24,25 @@ public class Controller {
     private final Chairman chairman = new Chairman();
     private List<Member> loadedMembers = new ArrayList<>();
 
+    public Controller() {
+        if (!new java.io.File("members.csv").exists()) {
+            return;
+        }
+        try {
+            List<Member> members = fileHandler.loadMembers();
+            if (fileHandler.getSkippedLineCount() > 0) {
+                throw new IllegalStateException("members.csv indeholder ugyldige linjer. Ret filen før opstart.");
+            }
+            chairman.loadMembers(members);
+        } catch (FileNotFoundException e) {
+            throw new IllegalStateException("Medlemmerne kunne ikke indlæses.", e);
+        }
+    }
+
+    public void saveMembers() throws java.io.IOException {
+        fileHandler.saveMembers(chairman.getListOfMembers());
+    }
+
     public List<Member> getMembers() {
         return chairman.getListOfMembers();
     }
@@ -31,13 +50,13 @@ public class Controller {
     public int getMembershipFee(Member member) {
         return cashier.calculateMembershipFee(member, LocalDate.now());
     }
-    public Member creatMember(int ID, String name, LocalDate birthDate, String address, String email, int phone, boolean isActive, Discipline discipline, int priceForMembership, ActivityType activityType){
-        return chairman.creatMember(ID, name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);}
+    public Member creatMember(String name, LocalDate birthDate, String address, String email, int phone, boolean isActive, Discipline discipline, int priceForMembership, ActivityType activityType){
+        return chairman.creatMember(name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);}
 
-    //Indlæser medlemmerne fra filen og inddeler AthleteMembers i hold efter alder:
+    // Bruger den fælles medlemsliste og inddeler AthleteMembers i hold efter alder:
     public void sortAthletes()
             throws FileNotFoundException {
-        loadedMembers = fileHandler.loadMembers();
+        loadedMembers = chairman.getListOfMembers();
         swimTeam.sortMembers(loadedMembers);
     }
 

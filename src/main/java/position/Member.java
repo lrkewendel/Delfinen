@@ -48,6 +48,7 @@ public class Member {
         this.discipline = discipline;
         this.priceForMembership = priceForMembership;
         this.activityType = activityType;
+
     }
 
     public static void validateName(String name) {

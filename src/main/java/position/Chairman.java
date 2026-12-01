@@ -8,17 +8,30 @@ import java.util.List;
 
 public class Chairman {
     private List<Member> listOfMembers = new ArrayList<>();
+    private int count = 1;
 
-    public Member creatMember(int iD, String name, LocalDate birthDate,
+    public void loadMembers(List<Member> members) {
+        listOfMembers.clear();
+        listOfMembers.addAll(members);
+        count = 1;
+        for (Member member : members) {
+            if (member.getiD() >= count) {
+                count = member.getiD() + 1;
+            }
+        }
+    }
+
+    public Member creatMember(String name, LocalDate birthDate,
                               String address, String email, int phone,
                               boolean isActive, Discipline discipline,
                               int priceForMembership, ActivityType activityType) {
 
         Member member = new Member(
-                iD, name, birthDate, address, email, phone,
+                count, name, birthDate, address, email, phone,
                 isActive, discipline, priceForMembership, activityType
         );
         listOfMembers.add(member);
+        count++;
         return member;
     }
 
