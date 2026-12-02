@@ -150,9 +150,6 @@ public class UserInterface {
                 System.out.println("Medlemmet blev ikke oprettet: " + e.getMessage());
                 System.out.println("Indtast oplysningerne igen.");
 
-            } catch (IOException e) {
-                System.out.println("Medlemmet er oprettet, men kunne ikke gemmes i filen");
-                return;
             }
         }
     }
