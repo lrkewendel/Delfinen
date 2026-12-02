@@ -46,8 +46,7 @@ public class Controller {
     public int getMembershipFee(Member member) {
         return cashier.calculateMembershipFee(member, LocalDate.now());
     }
-
-    public Member creatMember(String name, LocalDate birthDate, String address, String email, int phone, boolean isActive, Discipline discipline, int priceForMembership, ActivityType activityType) {
+    public Member creatMember(String name, LocalDate birthDate, String address, String email, int phone, boolean isActive, Discipline discipline, int priceForMembership, ActivityType activityType){
         return chairman.creatMember(name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);
     }
 
