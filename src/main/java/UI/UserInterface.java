@@ -75,12 +75,13 @@ public class UserInterface {
 
             if (chosenPosition.equalsIgnoreCase("Kasserer")){
                 System.out.println("Vælg en af de følgende handlinger: ");
-                System.out.println("| Se kontingenter | Registrer betaling |");
+                System.out.println("| Se kontingenter | Registrer betaling | Indtægt |");
 
                 String choice = scanner.nextLine();
                 switch (choice) {
                     case "Se" -> showMembershipFees();
                     case "registrer", "registrer betaling" -> registerPayment();
+                    case "Indtægt" -> showExpectedAnnualIncome();
                     default -> System.out.println("Den handling er desværre ikke mulig. Prøv igen!");
                 }
             }
@@ -436,5 +437,9 @@ public class UserInterface {
             String paymentStatus = member.isPaid() ? "Betalt" : "Ikke betalt";
             System.out.println(member.getiD() + " | " + member.getName() + " | " + fee + " kr." + " | " +  paymentStatus);
         }
+    }
+    private void showExpectedAnnualIncome() {
+        int total = controller.getExpectedAnnualIncome();
+        System.out.println("Den totale forventede indtægt for kontingenter er " + total + " kr.");
     }
 }
