@@ -75,13 +75,14 @@ public class UserInterface {
 
             if (chosenPosition.equalsIgnoreCase("Kasserer")){
                 System.out.println("Vælg en af de følgende handlinger: ");
-                System.out.println("| Se kontingenter | Registrer betaling | Indtægt |");
+                System.out.println("| Se kontingenter | Registrer betaling | Indtægt | Restance |");
 
                 String choice = scanner.nextLine();
                 switch (choice) {
                     case "Se" -> showMembershipFees();
                     case "registrer", "registrer betaling" -> registerPayment();
                     case "Indtægt" -> showExpectedAnnualIncome();
+                    case "Restance" -> showMembersInArrears();
                     default -> System.out.println("Den handling er desværre ikke mulig. Prøv igen!");
                 }
             }
@@ -123,6 +124,18 @@ public class UserInterface {
             }
         } catch(IOException e){
                 System.out.println("Betalingen er registreret, men kunne ikke gemmes i filen");
+        }
+    }
+    private void showMembersInArrears() {
+        List<Member> members = controller.getMembersInArrears();
+        if (members.isEmpty()) {
+            System.out.println("Der er ingen medlemmer i restance");
+            return;
+        }
+        System.out.println("Medlemmer i restance: ");
+        for (Member member : members) {
+            int dueAmount = controller.getMembershipFee(member);
+            System.out.println(member.getiD() + " | " + member.getName() + " | " + dueAmount + " kr.");
         }
     }
 

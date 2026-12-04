@@ -89,4 +89,55 @@ public class CashierTest {
         // Assert
         assertEquals(2100, actualIncome);
     }
+    @Test
+    void emptyMemberListGivesEmptyArrearsList() {
+        // Arrange
+        List<Member> members = List.of();
+
+        // Act
+        List<Member> actualMembers = cashier.getMembersInArrears(members);
+
+        // Assert
+        assertTrue(actualMembers.isEmpty());
+    }
+
+    @Test
+    void paidMembersAreNotIncludedInArrearsList() {
+        // Arrange
+        member.registerPayment();
+        List<Member> members = List.of(member);
+
+        // Act
+        List<Member> actualMembers = cashier.getMembersInArrears(members);
+
+        // Assert
+        assertTrue(actualMembers.isEmpty());
+    }
+
+    @Test
+    void onlyUnpaidMembersAreIncludedInArrearsList() {
+        // Arrange
+        Member paidMember = new Member(2, "Anna", LocalDate.of(1990, 1, 1), "Testvej 2", "anna@example.com", 23456789, true, Discipline.CRAWL, 0);
+        paidMember.registerPayment();
+        List<Member> members = List.of(member, paidMember);
+
+        // Act
+        List<Member> actualMembers = cashier.getMembersInArrears(members);
+
+        // Assert
+        assertEquals(List.of(member), actualMembers);
+    }
+
+    @Test
+    void memberDisappearsFromArrearsListAfterPayment() {
+        // Arrange
+        List<Member> members = List.of(member);
+
+        // Act
+        cashier.managePayment(member);
+        List<Member> actualMembers = cashier.getMembersInArrears(members);
+
+        // Assert
+        assertTrue(actualMembers.isEmpty());
+    }
 }

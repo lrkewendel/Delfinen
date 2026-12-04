@@ -64,6 +64,11 @@ public class Controller {
     public int getExpectedAnnualIncome() {
         return cashier.calculateExpectedAnnualIncome(getMembers(), LocalDate.now());
     }
+
+    public List<Member> getMembersInArrears() {
+        return cashier.getMembersInArrears(getMembers());
+    }
+
     // Bruger den fælles medlemsliste og inddeler AthleteMembers i hold efter alder:
     public void sortAthletes()
             throws FileNotFoundException {
