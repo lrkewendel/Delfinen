@@ -10,6 +10,7 @@ import datasource.FileHandler;
 import position.*;
 
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.io.IOException;
@@ -23,6 +24,21 @@ public class Controller {
     private final Chairman chairman = new Chairman();
     private List<Member> loadedMembers = chairman.getListOfMembers();
 
+    public Controller() {
+        if (!new java.io.File("members.csv").exists()) {
+            return;
+        }
+        try {
+            List<Member> members = fileHandler.loadMembers();
+            if (fileHandler.getSkippedLineCount() > 0) {
+                throw new IllegalStateException("members.csv indeholder ugyldige linjer. Ret filen før opstart.");
+            }
+            chairman.loadMembers(members);
+        } catch (FileNotFoundException e) {
+            throw new IllegalStateException("Medlemmerne kunne ikke indlæses.", e);
+        }
+    }
+
     public List<Member> getMembers() {
         return chairman.getListOfMembers();
     }
@@ -30,11 +46,9 @@ public class Controller {
     public int getMembershipFee(Member member) {
         return cashier.calculateMembershipFee(member, LocalDate.now());
     }
-    public Member creatMember(int ID, String name, LocalDate birthDate, String address, String email, int phone, boolean isActive, Discipline discipline, int priceForMembership, ActivityType activityType) throws IOException {
-        Member member = chairman.creatMember(ID, name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);
-        saveMembers();
-        return member;
-        }
+    public Member creatMember(String name, LocalDate birthDate, String address, String email, int phone, boolean isActive, Discipline discipline, int priceForMembership, ActivityType activityType){
+        return chairman.creatMember(name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);
+    }
 
     public boolean registerPayment (int memberId) throws IOException {
         for (Member member : loadedMembers) {
@@ -46,10 +60,10 @@ public class Controller {
         }
         return false;
     }
-
-    //Indlæser medlemmerne fra filen og inddeler AthleteMembers i hold efter alder:
+    // Bruger den fælles medlemsliste og inddeler AthleteMembers i hold efter alder:
     public void sortAthletes()
             throws FileNotFoundException {
+        loadedMembers = chairman.getListOfMembers();
         swimTeam.sortMembers(loadedMembers);
     }
 

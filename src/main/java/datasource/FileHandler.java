@@ -18,6 +18,7 @@ public class FileHandler {
 
     private String fileName;
     private static final String HEADER = "iD;name;birthDate;address;email;phone;isActive;discipline;priceForMembership;trainingResult;trainingDate;competitionResult;paid";
+    private static final String LEGACY_HEADER = HEADER.substring(0, HEADER.lastIndexOf(';'));
     private int skippedLineCount;
 
     public FileHandler(String fileName) {
@@ -79,7 +80,7 @@ public class FileHandler {
         while (fileScanner.hasNextLine()){
             String line = fileScanner.nextLine();
 
-            if(firstLine && line.equals(HEADER)){
+            if(firstLine && (line.equals(HEADER) || line.equals(LEGACY_HEADER))){
                 firstLine = false;
                 continue;
             }
@@ -100,7 +101,7 @@ public class FileHandler {
     private Member parseMember(String line) {
         String[] fields = line.split(";", -1);
 
-        if (fields.length != 13) {
+        if (fields.length != 12 && fields.length != 13) {
             return null;
         }
 
@@ -115,10 +116,10 @@ public class FileHandler {
             Discipline discipline = Discipline.valueOf(fields[7]);
             int priceForMembership = Integer.parseInt(fields[8]);
 
-            if (!fields[12].equalsIgnoreCase("true") && !fields[12].equalsIgnoreCase("false")) {
+            if (fields.length == 13 && !fields[12].equalsIgnoreCase("true") && !fields[12].equalsIgnoreCase("false")) {
                 return null;
             }
-            boolean paid = Boolean.parseBoolean(fields[12]);
+            boolean paid = fields.length == 13 && Boolean.parseBoolean(fields[12]);
             Member member;
 
             if (!fields[9].isEmpty() && !fields[11].isEmpty()) {
