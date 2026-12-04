@@ -1,18 +1,22 @@
 package position;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.ArrayList;
 public class Cashier {
 
     public void managePayment(Member member){
         member.registerPayment();
     }
+    //Arrears = restance
+    public List<Member> getMembersInArrears(List<Member> members) {
+        List<Member> membersInArrears = new ArrayList<>();
 
-    public int manageDiscount(){
-        throw new UnsupportedOperationException("Ikke implementeret endnu");
-    }
-
-    public int membersOverdue(){
-        throw new UnsupportedOperationException("Ikke implementeret endnu");
+        for (Member member : members) {
+            if (!member.isPaid()) {
+                membersInArrears.add(member);
+            }
+        }
+        return membersInArrears;
     }
 
     public int calculateExpectedAnnualIncome(List<Member> members, LocalDate date){
