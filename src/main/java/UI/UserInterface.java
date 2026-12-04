@@ -87,14 +87,18 @@ public class UserInterface {
 
             if (chosenPosition.equalsIgnoreCase("Træner")) {
                 System.out.println("Vælg en af følgende handlinger: ");
-                System.out.println("| Se oversigt over Top 5 | Registrer en svømmetid |");
-                String choice = scanner.nextLine();
+                System.out.println("| Se hold | Se svømmer | Se oversigt over Top 5 | Registrer en svømmetid |");
+                String choice = scanner.nextLine().strip().toLowerCase();
 
-                switch (choice.toLowerCase()) {
-                    case "se", "se oversigt over top 5" , "top 5" -> showTop5();
-                    case "registrer", "registrer en svømmetid" -> registerSwimResult();
+                switch (choice) {
+                    case "se hold", "hold" -> showTeams();
+                    case "se svømmer", "svømmer" -> showAthleteResults();
+                    case "se", "se oversigt over top 5" , "se top 5", "top 5" -> showTop5();
+                    case "registrer", "registrer tid", "registrer en svømmetid" -> registerSwimResult();
                     default -> System.out.println("Den handling er desværre ikke mulig. Prøv igen!");
                 }
+            } else {
+                System.out.println("Ugyldig stilling. Prøv igen!");
             }
         }
     }
@@ -262,22 +266,85 @@ public class UserInterface {
         }
     }
 
-    private void printTop5Team(String teamTitle, Map<Discipline, List<AthleteMember>> top5Map) {
+    //Opstilling til holdene:
+    private void printTeam(String title, List<AthleteMember> team) {
+        System.out.println("\n=== " + title + " ===");
+        if (team.isEmpty()) {
+            System.out.println("Ingen konkurrencesvømmere på holdet.");
+            return;
+        }
+        for (AthleteMember swimmer : team) {
+            System.out.println("iD: " + swimmer.getiD()
+                    + " | Navn: " + swimmer.getName()
+                    + " | Alder: " + swimmer.getAge() + " år"
+                    + " | Disciplin: " + swimmer.getDiscipline());
+        }
+    }
+
+    //Vis junior- og seniorholdet:
+    private void showTeams() {
+        try {
+            controller.sortAthletes();
+        } catch (FileNotFoundException e) {
+            System.out.println("Medlemmer kunne ikke indlæses.");
+            return;
+        }
+
+        printTeam("Juniorholdet (under 18 år)", controller.getJuniorTeam());
+        printTeam("Seniorholdet (18 år og derover)", controller.getSeniorTeam());
+    }
+
+    //Viser en konkurrencesvømmers resultater:
+    private void showAthleteResults() {
+        try {
+            controller.sortAthletes();
+        } catch (FileNotFoundException e) {
+            System.out.println("Medlemmer kunne ikke indlæses.");
+            return;
+        }
+
+        System.out.println("Indtast svømmers iD: ");
+        int iD;
+
+        try {
+            iD = Integer.parseInt(scanner.nextLine().strip());
+        } catch (NumberFormatException e) {
+            System.out.println("iD skal være et tal.");
+            return;
+        }
+
+        AthleteMember athlete = controller.findAthleteByID(iD);
+        if (athlete == null) {
+            System.out.println("Ingen konkurrencesvømmer med iD " + iD + " fundet.");
+            return;
+        }
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        String trainingDateText = (athlete.getTrainingDate() != null) ? athlete.getTrainingDate().format(formatter) : "Ingen dato";
+
+        System.out.println("\n=== Resultater for " + athlete.getName() + " (iD: " + athlete.getiD() + ") ===");
+        System.out.println("Hold: " + (athlete.getAge() >= 18 ? "Seniorholdet" : "Juniorholdet"));
+        System.out.println("Aktiv disciplin: " + athlete.getDiscipline());
+        System.out.println("Bedste træningstid: " + formatTime(athlete.getTrainingResult()) + " (Dato: " + trainingDateText + ")");
+        System.out.println("Bedste stævnetid: " + formatTime(athlete.getCompetitionResult()));
+    }
+
+    private void printTop5Team(String teamTitle, Map<Discipline, List<AthleteMember>> swimmers) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         System.out.println("\n=== Top 5 over: " + teamTitle + " ===");
 
-        for (Discipline discipline : Discipline.values()) {
-            System.out.println("\nDisciplin: " + discipline);
-            List<AthleteMember> swimmers = top5Map.get(discipline);
+        if (swimmers == null || swimmers.isEmpty()) {
+            System.out.println("Der er ingen træningstid registreret for svømmerne i denne disciplin.");
+            return;
+        }
 
-            if (swimmers == null || swimmers.isEmpty()) {
-                System.out.println("Der er ingen træningstid registreret for svømmerne i denne disciplin.");
-            } else {
-                for (int i = 0; i < swimmers.size(); i++) {
-                    AthleteMember s = swimmers.get(i);
-                    System.out.println(" " + (i + 1) + ". " + s.getName() + " (iD nummer: " + s.getiD() + "). Tid: " + s.getTrainingResult() + " sekunder.");
-                }
-            }
+        for (int i = 0; i < swimmers.size(); i++) {
+            AthleteMember s = (AthleteMember) swimmers.get(i);
+            String dateText = (s.getTrainingDate() != null) ? s.getTrainingDate().format(formatter) : "Ukendt dato";
+            System.out.println(" " + (i + 1) + ". " + s.getName()
+                    + " (iD: " + s.getiD() + ")"
+                    + " - Tid: " + formatTime(s.getTrainingResult())
+                    + " - Dato: " + dateText);
         }
     }
 
@@ -292,7 +359,7 @@ public class UserInterface {
             return;
         }
 
-        System.out.println("Indtast svømmer iD: ");
+        System.out.println("Indtast svømmers iD: ");
         int iD;
         try {
             iD = Integer.parseInt(scanner.nextLine());
@@ -327,7 +394,7 @@ public class UserInterface {
 
         try {
             if (type.equalsIgnoreCase("Træningstiden")) {
-                System.out.println("Indtast tid i 100 sekund (fx 6532 for 01:05.32): ");
+                System.out.println("Indtast tid i hundredendedele sekund (fx 6532 for 01:05.32): ");
                 int newTime = Integer.parseInt(scanner.nextLine().trim());
 
                 System.out.println("Indtast dato (dd-MM-yyyy): ");
@@ -338,12 +405,12 @@ public class UserInterface {
                 if (isBetter) {
                     System.out.println("Ny træningstid er registreret: " + formatTime(athleteMember.getTrainingResult()) + " (" + date.format(formatter) + ").");
                 } else {
-                    String oldDate = (athleteMember.getTrainingDate() != null) ? athleteMember.getTrainingDate().format(formatter) : "ukendt dato";
+                    String oldDate = (athleteMember.getTrainingDate() != null) ? athleteMember.getTrainingDate().format(formatter) : "Ukendt dato";
                     System.out.println("Tiden er ikke bedre end svømmerens nuværende bedste tid (" + formatTime(athleteMember.getTrainingResult()) + " fra " + oldDate + "). Den gamle tid beholdes.");
                 }
 
             } else if (type.equalsIgnoreCase("Stævnetiden")) {
-                System.out.println("Indtast tid i 100 sekund (fx 6532 for 01:05.32): ");
+                System.out.println("Indtast tid i hundredendedele sekund (fx 6532 for 01:05.32): ");
                 int newTime = Integer.parseInt(scanner.nextLine().trim());
 
                 controller.registerCompetitionResult(athleteMember, newTime);
@@ -363,7 +430,7 @@ public class UserInterface {
         try {
             controller.sortAthletes();
         } catch (FileNotFoundException e) {
-            System.out.println("Medlemmer kunne desvære ikke indlæses.");
+            System.out.println("Medlemmer kunne desværre ikke indlæses.");
             return;
         }
 

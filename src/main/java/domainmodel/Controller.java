@@ -77,6 +77,14 @@ public class Controller {
 
     public List<AthleteMember> getJuniorTeam(){return swimTeam.getJuniorTeam();}
 
+    public List<AthleteMember> getTop5SeniorForDiscipline(Discipline discipline) {
+        return trainer.getTop5SeniorForDiscipline(discipline);
+    }
+
+    public List<AthleteMember> getTop5JuniorForDiscipline(Discipline discipline) {
+        return trainer.getTop5JuniorForDiscipline(discipline);
+    }
+
     public boolean registerTrainingResult(AthleteMember athlete, int newTime, LocalDate date) {
         boolean isBetter = trainer.registerTrainingResult(athlete, newTime, date);
         if (isBetter) {
@@ -85,7 +93,13 @@ public class Controller {
         return isBetter;
     }
 
-    public void registerCompetitionResult(AthleteMember athlete, int newTime) {trainer.registerCompetitionResult(athlete, newTime); saveLoadedMembers();}
+    public boolean registerCompetitionResult(AthleteMember athlete, int newTime) {
+        boolean isBetter = trainer.registerCompetitionResult(athlete, newTime);
+        if (isBetter) {
+            saveLoadedMembers();
+        }
+        return isBetter;
+    }
 
     public void loadMembers() throws IOException {
         List<Member> members = fileHandler.loadMembers();
