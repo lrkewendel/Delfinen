@@ -27,6 +27,32 @@ public class FileHandlerTest {
     }
 
     @Test
+    void legacyMembersLoadAndSaveInCurrentFormat()
+            throws FileNotFoundException, UnsupportedEncodingException {
+        FileHandler fileHandler = new FileHandler(TEST_FILE);
+        try (PrintStream out = new PrintStream(new File(TEST_FILE), "UTF-8")) {
+            out.println("iD;name;birthDate;address;email;phone;isActive;discipline;priceForMembership;trainingResult;trainingDate;competitionResult");
+            out.println("1;Asker;1997-12-12;Kongensgade 1;Asker12@hotmail.com;78958900;true;CRAWL;1600;;;");
+            out.println("2;Jens;1997-05-12;Amagerbrogade 1;Jens2@hotmail.com;23556700;true;BUTTERFLY;1600;10;2026-11-20;20");
+        }
+
+        List<Member> members = fileHandler.loadMembers();
+        assertEquals(0, fileHandler.getSkippedLineCount());
+        assertEquals(2, members.size());
+        assertFalse(members.get(0).isPaid());
+        assertFalse(members.get(1).isPaid());
+        assertEquals(10, ((AthleteMember) members.get(1)).getTrainingResult());
+
+        members.get(0).registerPayment();
+        fileHandler.saveMembers(members);
+        List<Member> reloaded = fileHandler.loadMembers();
+        assertEquals(0, fileHandler.getSkippedLineCount());
+        assertEquals(2, reloaded.size());
+        assertTrue(reloaded.get(0).isPaid());
+        assertFalse(reloaded.get(1).isPaid());
+    }
+
+    @Test
     void savedMembersCanBeLoadedAgain()
             throws FileNotFoundException, UnsupportedEncodingException {
 

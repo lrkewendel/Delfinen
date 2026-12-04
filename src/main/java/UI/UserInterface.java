@@ -47,9 +47,21 @@ public class UserInterface {
         while (running) {
 
             System.out.println("Vælg mellem en af de følgende stillinger ved at indtaste stillingsbetegnelsen: ");
-            System.out.println("| Formand | Kasserer | Træner |");
+            System.out.println("| Formand | Kasserer | Træner | Afslut |");
 
             String chosenPosition = scanner.nextLine();
+
+            if (chosenPosition.equalsIgnoreCase("Afslut")) {
+                try {
+                    controller.saveMembers();
+                    System.out.println("Medlemmerne er gemt. Farvel!");
+                    return;
+                } catch (java.io.IOException e) {
+                    System.out.println("Kunne ikke gemme: " + e.getMessage());
+                    System.out.println("Programmet fortsætter, så du kan prøve igen.");
+                    continue;
+                }
+            }
 
             if (chosenPosition.equalsIgnoreCase("Formand")) {
                 System.out.println("Vælge opret eller se som kasserer / træner ");
@@ -114,7 +126,6 @@ public class UserInterface {
         while (true) {
             System.out.println("Opret nyt medlem");
 
-            int iD = readInt("Indtast medlemsnummer:", Member::validateID);
             String name = readText("Indtast medlemmets navn:", Member::validateName);
             LocalDate birthDate = readBirthDate();
             String address = readText("Indtast adresse:", Member::validateAddress);
@@ -129,7 +140,7 @@ public class UserInterface {
             int priceForMembership = 0;
 
             try {
-                Member member = controller.creatMember(iD, name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);
+                Member member = controller.creatMember(name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);
                 System.out.println("Medlemmet " + member.getName() + " er oprettet med medlemsnummer " + member.getiD() + ".");
                 //Afslutter metoden og vender tilbage til menuen
                 return;
@@ -139,9 +150,6 @@ public class UserInterface {
                 System.out.println("Medlemmet blev ikke oprettet: " + e.getMessage());
                 System.out.println("Indtast oplysningerne igen.");
 
-            } catch (IOException e) {
-                System.out.println("Medlemmet er oprettet, men kunne ikke gemmes i filen");
-                return;
             }
         }
     }

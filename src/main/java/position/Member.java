@@ -49,6 +49,7 @@ public class Member {
         this.discipline = discipline;
         this.priceForMembership = priceForMembership;
         this.activityType = activityType;
+
     }
 
     public static void validateName(String name) {
@@ -90,8 +91,11 @@ public class Member {
     }
 
     public static void validatePhone(int phone) {
-        if (phone <= 0) {
-            throw new IllegalArgumentException("Telefonnummer skal være et positivt tal.");
+        String phoneNumber = String.valueOf(phone);
+
+        if (!phoneNumber.matches("[1-9][0-9]{7}")) {
+            throw new IllegalArgumentException(
+                    "Telefonnummer skal være 8 cifre og må ikke starte med 0.");
         }
 
     }
