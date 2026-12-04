@@ -8,6 +8,11 @@ import java.time.temporal.ChronoUnit;
 
 public class Member {
 
+    private static final int PASSIVE_FEE = 500;
+    private static final int JUNIOR_FEE = 1000;
+    private static final int SENIOR_FEE = 1600;
+    private static final int DISCOUNTED_SENIOR_FEE = 1200;
+
     private int iD;
     private String name;
     private LocalDate birthDate;
@@ -143,17 +148,17 @@ public class Member {
 
     public int calculateFee(LocalDate date) {
         if (!isActive) {
-            return 500;
+            return PASSIVE_FEE;
         }
         long age = ChronoUnit.YEARS.between(birthDate, date);
 
         if (age < 18) {
-            return 1000;
+            return JUNIOR_FEE;
         }
         if (age >= 60) {
-            return 1200;
+            return DISCOUNTED_SENIOR_FEE;
         }
-        return 1600;
+        return SENIOR_FEE;
     }
 
     public ActivityType getActivityType() {

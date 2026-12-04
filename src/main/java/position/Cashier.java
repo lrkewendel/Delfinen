@@ -7,10 +7,6 @@ public class Cashier {
     public void managePayment(Member member){
         member.registerPayment();
     }
-
-    public int manageDiscount(){
-        throw new UnsupportedOperationException("Ikke implementeret endnu");
-    }
     //Arrears = restance
     public List<Member> getMembersInArrears(List<Member> members) {
         List<Member> membersInArrears = new ArrayList<>();
