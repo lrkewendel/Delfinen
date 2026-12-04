@@ -14,7 +14,16 @@ public class Trainer {
     public Trainer(SwimTeam swimTeam){this.swimTeam = swimTeam;}
 
     public boolean registerTrainingResult(AthleteMember athleteMember, int newTime, LocalDate date) {
-        if (newTime > 0 && (athleteMember.getTrainingResult() <= 0 || newTime < athleteMember.getTrainingResult())) {
+        if(athleteMember == null || date == null || date.isAfter(LocalDate.now())){
+            return false;
+        }
+        if (athleteMember.getDiscipline() == null || !athleteMember.isActiveInDiscipline(athleteMember.getDiscipline())) {
+            return false;
+        }
+        if (newTime <= 0) {
+            return false;
+        }
+        if (athleteMember.getTrainingResult() <= 0 || newTime < athleteMember.getTrainingResult()) {
             athleteMember.setTrainingResult(newTime);
             athleteMember.setTrainingDate(date);
             return true;
@@ -22,10 +31,19 @@ public class Trainer {
         return false;
     }
 
-    public void registerCompetitionResult(AthleteMember athleteMember, int newTime){
-        if(newTime > 0 && (athleteMember.getCompetitionResult() <=0 || newTime < athleteMember.getCompetitionResult())){
-            athleteMember.setCompetitionResult(newTime);
+    public boolean registerCompetitionResult(AthleteMember athleteMember, int newTime){
+        if (athleteMember == null || newTime <= 0) {
+            return false;
         }
+        if (athleteMember.getDiscipline() == null || !athleteMember.isActiveInDiscipline(athleteMember.getDiscipline())) {
+            return false;
+        }
+
+        if (athleteMember.getCompetitionResult() <= 0 || newTime < athleteMember.getCompetitionResult()) {
+            athleteMember.setCompetitionResult(newTime);
+            return true;
+        }
+        return false;
     }
 
     public Map<Discipline, List<AthleteMember>> getTop5Senior(){
@@ -42,5 +60,13 @@ public class Trainer {
 
     public List<AthleteMember> getJuniorTeam(){
         return swimTeam.getJuniorTeam();
+    }
+
+    public List<AthleteMember> getTop5SeniorForDiscipline(Discipline discipline) {
+        return swimTeam.getTop5ForDiscipline(swimTeam.getSeniorTeam(), discipline);
+    }
+
+    public List<AthleteMember> getTop5JuniorForDiscipline(Discipline discipline) {
+        return swimTeam.getTop5ForDiscipline(swimTeam.getJuniorTeam(), discipline);
     }
 }

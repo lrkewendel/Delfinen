@@ -17,6 +17,10 @@ public class SwimTeam {
         seniorTeam.clear();
         juniorTeam.clear();
 
+        if (MembersFromFile == null){
+            return;
+        }
+
         for (Member member : MembersFromFile) {
             if (member instanceof AthleteMember athleteMember) {
                 if (athleteMember.getAge() >= 18) {
@@ -29,6 +33,10 @@ public class SwimTeam {
     }
 
     public List<AthleteMember> getTop5ForDiscipline(List<AthleteMember> team, Discipline discipline) {
+        if(team == null || discipline == null){
+            return List.of();
+        }
+
         return team.stream()
                 .filter(athleteMember -> athleteMember.getDiscipline() == discipline)
                 .filter(athleteMember -> athleteMember.getTrainingResult() > 0)
@@ -59,5 +67,39 @@ public class SwimTeam {
 
     public List<AthleteMember> getJuniorTeam() {
         return juniorTeam;
+    }
+
+    public List<AthleteMember> getTop5SeniorForDiscipline(Discipline discipline) {
+        return getTop5ForDiscipline(seniorTeam, discipline);
+    }
+
+    public List<AthleteMember> getTop5JuniorForDiscipline(Discipline discipline) {
+        return getTop5ForDiscipline(juniorTeam, discipline);
+    }
+
+    public List<AthleteMember> getSeniorTeamByDiscipline(Discipline discipline) {
+        return seniorTeam.stream()
+                .filter(athlete -> athlete.isActiveInDiscipline(discipline))
+                .toList();
+    }
+
+    public List<AthleteMember> getJuniorTeamByDiscipline(Discipline discipline) {
+        return juniorTeam.stream()
+                .filter(athlete -> athlete.isActiveInDiscipline(discipline))
+                .toList();
+    }
+
+    public AthleteMember findAthleteById(int id) {
+        for (AthleteMember athlete : seniorTeam) {
+            if (athlete.getiD() == id) {
+                return athlete;
+            }
+        }
+        for (AthleteMember athlete : juniorTeam) {
+            if (athlete.getiD() == id) {
+                return athlete;
+            }
+        }
+        return null;
     }
 }
