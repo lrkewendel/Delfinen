@@ -94,10 +94,18 @@ public class Controller {
     }
 
     public void loadMembers() throws IOException {
-        List<Member> members = fileHandler.loadMembers();
+        FileHandler source = fileHandler;
+        List<Member> members;
 
-        if (fileHandler.getSkippedLineCount() > 0) {
-            throw new IOException("Medlemsfilen indeholder " + fileHandler.getSkippedLineCount() + "ugyldige linjer. Ret filen, og genstart programmet");
+        try {
+            members = source.loadMembers();
+        } catch (FileNotFoundException e) {
+            source = new FileHandler("members-example.csv");
+            members = source.loadMembers();
+        }
+
+        if (source.getSkippedLineCount() > 0) {
+            throw new IOException("Medlemsfilen indeholder " + source.getSkippedLineCount() + " ugyldige linjer. Ret filen og genstart programmet");
         }
         chairman.loadMembers(members);
     }

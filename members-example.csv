@@ -1,0 +1,11 @@
+iD;name;birthDate;address;email;phone;isActive;discipline;priceForMembership;trainingResult;trainingDate;competitionResult;paid;activityType
+1;Anna Nielsen;2010-03-15;Testvej 1;medlem1@example.com;12345671;true;CRAWL;1000;;;;false;RECREATIONAL
+2;Bo Jensen;1990-07-20;Testvej 2;medlem2@example.com;12345672;true;CRAWL;1600;;;;true;RECREATIONAL
+3;Clara Hansen;1960-05-10;Testvej 3;medlem3@example.com;12345673;true;CRAWL;1200;;;;false;RECREATIONAL
+4;David Larsen;2011-02-12;Testvej 4;medlem4@example.com;12345674;false;;500;;;;false;
+5;Emma Olsen;1995-09-18;Testvej 5;medlem5@example.com;12345675;false;;500;;;;true;
+6;Freja Madsen;1955-11-25;Testvej 6;medlem6@example.com;12345676;false;;500;;;;false;
+7;Gustav Pedersen;2010-06-08;Testvej 7;medlem7@example.com;12345677;true;BUTTERFLY;1000;6500;2026-12-01;6400;true;COMPETITIVE
+8;Hanna Sørensen;2009-04-22;Testvej 8;medlem8@example.com;12345678;true;CRAWL;1000;6200;2026-12-01;6100;false;COMPETITIVE
+9;Ida Andersen;1992-08-14;Testvej 9;medlem9@example.com;12345679;true;BACKSTROKE;1600;5800;2026-12-01;5700;true;COMPETITIVE
+10;Jonas Christensen;1988-12-03;Testvej 10;medlem10@example.com;12345680;true;BREASTSTROKE;1600;7200;2026-12-01;7100;false;COMPETITIVE
