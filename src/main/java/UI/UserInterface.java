@@ -3,19 +3,13 @@ package UI;
 import DelfinenSwimTypes.Discipline;
 import domainmodel.Controller;
 import position.*;
-import datasource.FileHandler;
-import DelfinenSwimTypes.Discipline;
 
-import java.lang.classfile.attribute.SourceDebugExtensionAttribute;
 import java.io.FileNotFoundException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.time.DateTimeException;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -184,14 +178,19 @@ public class UserInterface {
             int phone = readInt("Indtast telefonnummer:", Member::validatePhone);
 
             boolean isActive = readMembershipType();
-            ActivityType activityType = readActivityType();
-            Discipline discipline = readDiscipline();
+            ActivityType activityType = null;
+            Discipline discipline = null;
+
+            if(isActive) {
+                activityType = readActivityType();
+                discipline = readDiscipline();
+            }
 
             // Member beregner kontigent  i getPriceForMembership()
             int priceForMembership = 0;
 
             try {
-                Member member = controller.creatMember(name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);
+                Member member = controller.createMember(name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);
                 System.out.println("Medlemmet " + member.getName() + " er oprettet med medlemsnummer " + member.getiD() + ".");
                 //Afslutter metoden og vender tilbage til menuen
                 return;
@@ -200,7 +199,10 @@ public class UserInterface {
                 // Viser fejlbeskeden fra Member
                 System.out.println("Medlemmet blev ikke oprettet: " + e.getMessage());
                 System.out.println("Indtast oplysningerne igen.");
-
+            }
+            catch (IOException e) {
+                System.out.println("Medlemmet er oprettet i programmet men kunne ikke gemmes i filen.");
+                return;
             }
         }
     }
@@ -475,6 +477,8 @@ public class UserInterface {
             System.out.println("Tiden skal være et helt tal.");
         } catch (DateTimeParseException e) {
             System.out.println("Ugyldig dato! Brug formatet dd-MM-yyyy (fx 27-11-2026).");
+        } catch (IOException e) {
+            System.out.println("Resultatet er ændret i programmet, men kunne ikke gemmes i filen");
         }
     }
 

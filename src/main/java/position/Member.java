@@ -34,14 +34,17 @@ public class Member {
         validateEmail(email);
         validatePhone(phone);
 
-        if (discipline == null) {
+        if (isActive && discipline == null) {
             throw new IllegalArgumentException("Vælg en disciplin.");
         }
         if (priceForMembership < 0) {
             throw new IllegalArgumentException("Kontingent må ikke være negativt.");
         }
-        if (activityType == null) {
+        if (isActive && activityType == null) {
             throw new IllegalArgumentException("Vælg en aktivitetstype.");
+        }
+        if (!isActive && activityType == ActivityType.COMPETITIVE) {
+            throw new IllegalArgumentException("Et passivt medlem kan ikke være konkurrencesvømmer");
         }
 
         this.iD = iD;
@@ -51,9 +54,9 @@ public class Member {
         this.email = email.strip();
         this.phone = phone;
         this.isActive = isActive;
-        this.discipline = discipline;
+        this.discipline = isActive ? discipline : null;
         this.priceForMembership = priceForMembership;
-        this.activityType = activityType;
+        this.activityType = isActive ? activityType : null;
 
     }
 
@@ -83,11 +86,17 @@ public class Member {
         if (address == null || address.isBlank()) {
             throw new IllegalArgumentException("Adresse må ikke være tom.");
         }
+        if (address.contains(";")) {
+            throw new IllegalArgumentException("Adresse må ikke indeholde semikolon");
+        }
     }
 
     public static void validateEmail(String email) {
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("Email må ikke være tom.");
+        }
+        if (email.contains(";")) {
+            throw new IllegalArgumentException("Email må ikke indeholde semikolon");
         }
 
         if (!email.strip().matches("[^\\s@]+@[^\\s@.]+(?:\\.[^\\s@.]+)+")){
