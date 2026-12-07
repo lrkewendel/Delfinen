@@ -63,8 +63,8 @@ public class FileHandlerTest {
         LocalDate trainingDate = LocalDate.of(2026, 11, 20);
 
         Member member1 = new Member(1, "Asker", LocalDate.of(1997, 12, 12), "Kongensgade 1", "Asker12@hotmail.com", 78958900, true, Discipline.CRAWL, 1600);
-        Member member2 = new Member(2, "Bo", LocalDate.of(1997, 12, 10), "Dronningegade 1", "Bobo@hotmail.com", 20445566, false, Discipline.BACKSTROKE, 500);
-        Member member3 = new Member(3, "Maiken", LocalDate.of(2000, 12, 12), "Nørrebro 1", "Maik12en@hotmail.com", 23068900, false, Discipline.BACKSTROKE, 500);
+        Member member2 = new Member(2, "Bo", LocalDate.of(1997, 12, 10), "Dronningegade 1", "Bobo@hotmail.com", 20445566, false, null, 500);
+        Member member3 = new Member(3, "Maiken", LocalDate.of(2000, 12, 12), "Nørrebro 1", "Maik12en@hotmail.com", 23068900, false, null, 500);
         Member member4 = new AthleteMember(49, "Jens", LocalDate.of(1997, 5, 12), "Amagerbrogade 1", "Jens2@hotmail.com", 23556700, true, Discipline.BUTTERFLY, 1600, 10, trainingDate, 20);
 
         members.add(member1);
@@ -98,7 +98,8 @@ public class FileHandlerTest {
         assertEquals("Bobo@hotmail.com", loadedSecond.getEmail());
         assertEquals(20445566, loadedSecond.getPhone());
         assertEquals(false, loadedSecond.isActive());
-        assertEquals(Discipline.BACKSTROKE, loadedSecond.getDiscipline());
+        assertNull(loadedSecond.getDiscipline());
+        assertNull(loadedSecond.getActivityType());
         assertEquals(500, loadedSecond.getPriceForMembership());
 
         Member loadedThird = loadedMembers.get(2);
@@ -109,7 +110,8 @@ public class FileHandlerTest {
         assertEquals("Maik12en@hotmail.com", loadedThird.getEmail());
         assertEquals(23068900, loadedThird.getPhone());
         assertEquals(false, loadedThird.isActive());
-        assertEquals(Discipline.BACKSTROKE, loadedThird.getDiscipline());
+        assertNull(loadedThird.getDiscipline());
+        assertNull(loadedThird.getActivityType());
         assertEquals(500, loadedThird.getPriceForMembership());
 
         AthleteMember loadedFourth = (AthleteMember) loadedMembers.get(3);
@@ -164,9 +166,9 @@ public class FileHandlerTest {
         out.println("iD;name;birthDate;address;email;phone;isActive;discipline;priceForMembership;trainingResult;trainingDate;competitionResult;paid");
 
         out.println("1;Asker;1997-12-12;Kongensgade 1;Asker12@hotmail.com;78958900;true;CRAWL;1500;;;;false");
-        out.println("1;Bo;1997-12-10;Dronningegade 1;Bobo@hotmail.com;20445566;false;BACKSTROKE;500;;;;false");
-        out.println("1;Maiken;2000-12-12;Nørrebro 1;Maik12en@hotmail.com;23068900;false;BACKSTROKE;500;;;;false");
-        out.println("1;Jens;1997-05-12;Amagerbrogade 1;Jens2@hotmail.com;23556700;true;BUTTERFLY;2000;10;2026-11-20;20;true");
+        out.println("2;Bo;1997-12-10;Dronningegade 1;Bobo@hotmail.com;20445566;false;BACKSTROKE;500;;;;false");
+        out.println("3;Maiken;2000-12-12;Nørrebro 1;Maik12en@hotmail.com;23068900;false;BACKSTROKE;500;;;;false");
+        out.println("4;Jens;1997-05-12;Amagerbrogade 1;Jens2@hotmail.com;23556700;true;BUTTERFLY;2000;10;2026-11-20;20;true");
 
         out.println("IKKE_ET_TAL;Bo;1997-12-10;Dronningegade 1;Bobo@hotmail.com;20445566;false;BACKSTROKE;500;;;;false");
         out.println("3;Maiken;ugyldig-dato");
@@ -179,6 +181,29 @@ public class FileHandlerTest {
         // Assert:
         assertEquals(4, loadedMembers.size());
         assertEquals(1, loadedMembers.get(0).getiD());
+        assertEquals(2, loadedMembers.get(1).getiD());
+        assertEquals(3, loadedMembers.get(2).getiD());
+        assertEquals(4, loadedMembers.get(3).getiD());
         assertEquals(2, fileHandler.getSkippedLineCount());
+    }
+    @Test
+    void duplicateMemberNumbersAreSkippedAndCounted() throws FileNotFoundException, UnsupportedEncodingException {
+
+        // Arrange
+        FileHandler fileHandler = new FileHandler(TEST_FILE);
+
+        Member firstMember = new Member(1, "Anna", LocalDate.of(2000, 1, 1), "Testvej 1", "anna@example.com", 12345678, true, Discipline.CRAWL, 0);
+        Member duplicateMember = new Member(1, "Bo", LocalDate.of(1990, 1, 1), "Testvej 2", "bo@example.com", 23456789, true, Discipline.CRAWL, 0);
+
+        fileHandler.saveMembers(List.of(firstMember, duplicateMember));
+
+        // Act
+        List<Member> loadedMembers = fileHandler.loadMembers();
+
+        // Assert
+        assertEquals(1, loadedMembers.size());
+        assertEquals(1, loadedMembers.get(0).getiD());
+        assertEquals("Anna", loadedMembers.get(0).getName());
+        assertEquals(1, fileHandler.getSkippedLineCount());
     }
 }

@@ -3,18 +3,13 @@ package UI;
 import DelfinenSwimTypes.Discipline;
 import domainmodel.Controller;
 import position.*;
-import datasource.FileHandler;
-import DelfinenSwimTypes.Discipline;
-import java.lang.classfile.attribute.SourceDebugExtensionAttribute;
+
 import java.io.FileNotFoundException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.time.DateTimeException;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -32,78 +27,109 @@ public class UserInterface {
 
     //Starter programmet:
     public void startProgram() {
-        boolean running = true;
         welcomeMessage();
+
         try {
             controller.loadMembers();
-        }
-        catch (FileNotFoundException e) {
+        } catch (FileNotFoundException e) {
             System.out.println("Ingen medlemsfil fundet. Tom medlemsliste kører.");
         } catch (IOException e) {
             System.out.println("Medlemmerne kunne ikke indlæses: " + e.getMessage());
             return;
         }
 
-        while (running) {
+        while (true) {
 
-            System.out.println("Vælg mellem en af de følgende stillinger ved at indtaste stillingsbetegnelsen: ");
-            System.out.println("| Formand | Kasserer | Træner | Afslut |");
+            System.out.println("Vælg mellem en af de følgende stillinger: ");
+            System.out.println("1. | Formand | ");
+            System.out.println("2. | Kasserer |");
+            System.out.println("3. | Træner | ");
+            System.out.println("0. | Afslut | ");
 
-            String chosenPosition = scanner.nextLine();
+            String chosenPosition = scanner.nextLine().trim();
 
-            if (chosenPosition.equalsIgnoreCase("Afslut")) {
-                try {
-                    controller.saveMembers();
-                    System.out.println("Medlemmerne er gemt. Farvel!");
-                    return;
-                } catch (java.io.IOException e) {
-                    System.out.println("Kunne ikke gemme: " + e.getMessage());
-                    System.out.println("Programmet fortsætter, så du kan prøve igen.");
-                    continue;
+            switch (chosenPosition) {
+                case "1" -> showChairmanMenu();
+                case "2" -> showCashierMenu();
+                case "3" -> showTrainerMenu();
+                case "0" -> {
+                    try {
+                        controller.saveMembers();
+                        System.out.println("Medlemmerne er gemt. Farvel!");
+                        return;
+                    } catch (IOException e) {
+                        System.out.println("Kunne ikke gemme: " + e.getMessage());
+                        System.out.println("Programmet fortsætter, så du kan prøve igen.");
+                    }
                 }
-            }
-
-            if (chosenPosition.equalsIgnoreCase("Formand")) {
-                System.out.println("Vælge opret eller se som kasserer / træner ");
-                String choice = scanner.nextLine();
-                switch (choice) {
-                    // NYT: Starter medlemsoprettelsen
-                    case "Opret" -> createMember();
-                    default -> System.out.println("Den handling er desværre ikke mulig. Prøv igen!");
-                }
-            }
-
-            if (chosenPosition.equalsIgnoreCase("Kasserer")){
-                System.out.println("Vælg en af de følgende handlinger: ");
-                System.out.println("| Se kontingenter | Registrer betaling | Indtægt | Restance |");
-
-                String choice = scanner.nextLine();
-                switch (choice) {
-                    case "Se" -> showMembershipFees();
-                    case "registrer", "registrer betaling" -> registerPayment();
-                    case "Indtægt" -> showExpectedAnnualIncome();
-                    case "Restance" -> showMembersInArrears();
-                    default -> System.out.println("Den handling er desværre ikke mulig. Prøv igen!");
-                }
-            }
-
-            if (chosenPosition.equalsIgnoreCase("Træner")) {
-                System.out.println("Vælg en af følgende handlinger: ");
-                System.out.println("| Se hold | Se svømmer | Se oversigt over Top 5 | Registrer en svømmetid |");
-                String choice = scanner.nextLine().strip().toLowerCase();
-
-                switch (choice) {
-                    case "se hold", "hold" -> showTeams();
-                    case "se svømmer", "svømmer" -> showAthleteResults();
-                    case "se", "se oversigt over top 5" , "se top 5", "top 5" -> showTop5();
-                    case "registrer", "registrer tid", "registrer en svømmetid" -> registerSwimResult();
-                    default -> System.out.println("Den handling er desværre ikke mulig. Prøv igen!");
-                }
-            } else {
-                System.out.println("Ugyldig stilling. Prøv igen!");
+                default -> System.out.println("Ugyldigt input. Vælg 0, 1, 2 eller 3");
             }
         }
     }
+
+    private void showChairmanMenu() {
+        while (true) {
+            System.out.println("Formand:");
+            System.out.println("1. Opret medlem");
+            System.out.println("0. Tilbage til hovedmenu");
+
+            String choice = scanner.nextLine().trim();
+            switch (choice) {
+                case "1" -> createMember();
+                case "0" -> {
+                    return;
+                }
+                default -> System.out.println("Ugyldigt input. Vælg 0 eller 1");
+            }
+        }
+    }
+
+    private void showCashierMenu() {
+        while (true) {
+            System.out.println("Kasserer:");
+            System.out.println("1. Se kontingenter");
+            System.out.println("2. Registrer betaling");
+            System.out.println("3. Se samlet forventet indtægt");
+            System.out.println("4. Se restanceliste");
+            System.out.println("0. Tilbage til hovedmenu");
+
+            String choice = scanner.nextLine().trim();
+            switch (choice) {
+                case "1" -> showMembershipFees();
+                case "2" -> registerPayment();
+                case "3" -> showExpectedAnnualIncome();
+                case "4" -> showMembersInArrears();
+                case "0" -> {
+                    return;
+                }
+                default -> System.out.println("Ugyldigt input. Vælg et tal fra 0 til 4");
+            }
+        }
+    }
+
+    private void showTrainerMenu() {
+        while (true) {
+            System.out.println("Træner:");
+            System.out.println("1. Se hold");
+            System.out.println("2. Se medlems svømmeresultater");
+            System.out.println("3. Se top 5");
+            System.out.println("4. Registrer en svømmetid");
+            System.out.println("0. Tilbage til hovedmenu");
+
+            String choice = scanner.nextLine().trim();
+            switch (choice) {
+                case "1" -> showTeams();
+                case "2" -> showAthleteResults();
+                case "3" -> showTop5();
+                case "4" -> registerSwimResult();
+                case "0" -> {
+                    return;
+                }
+                default -> System.out.println("Ugyldigt input. Vælg et tal fra 0 til 4.");
+            }
+        }
+    }
+
     private void registerPayment() {
         System.out.println("Indtast medlemsnummer:");
         int memberId;
@@ -122,10 +148,11 @@ public class UserInterface {
             } else {
                 System.out.println("Der findes ikke et medlem med det nummer " + memberId);
             }
-        } catch(IOException e){
-                System.out.println("Betalingen er registreret, men kunne ikke gemmes i filen");
+        } catch (IOException e) {
+            System.out.println("Betalingen er registreret, men kunne ikke gemmes i filen");
         }
     }
+
     private void showMembersInArrears() {
         List<Member> members = controller.getMembersInArrears();
         if (members.isEmpty()) {
@@ -151,14 +178,19 @@ public class UserInterface {
             int phone = readInt("Indtast telefonnummer:", Member::validatePhone);
 
             boolean isActive = readMembershipType();
-            ActivityType activityType = readActivityType();
-            Discipline discipline = readDiscipline();
+            ActivityType activityType = null;
+            Discipline discipline = null;
+
+            if(isActive) {
+                activityType = readActivityType();
+                discipline = readDiscipline();
+            }
 
             // Member beregner kontigent  i getPriceForMembership()
             int priceForMembership = 0;
 
             try {
-                Member member = controller.creatMember(name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);
+                Member member = controller.createMember(name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);
                 System.out.println("Medlemmet " + member.getName() + " er oprettet med medlemsnummer " + member.getiD() + ".");
                 //Afslutter metoden og vender tilbage til menuen
                 return;
@@ -167,7 +199,10 @@ public class UserInterface {
                 // Viser fejlbeskeden fra Member
                 System.out.println("Medlemmet blev ikke oprettet: " + e.getMessage());
                 System.out.println("Indtast oplysningerne igen.");
-
+            }
+            catch (IOException e) {
+                System.out.println("Medlemmet er oprettet i programmet men kunne ikke gemmes i filen.");
+                return;
             }
         }
     }
@@ -343,7 +378,7 @@ public class UserInterface {
         System.out.println("Bedste stævnetid: " + formatTime(athlete.getCompetitionResult()));
     }
 
-    private void printTop5Team(String teamTitle, Map<Discipline, List<AthleteMember>> swimmers) {
+    private void printTop5Team(String teamTitle, List<AthleteMember> swimmers) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         System.out.println("\n=== Top 5 over: " + teamTitle + " ===");
 
@@ -353,7 +388,7 @@ public class UserInterface {
         }
 
         for (int i = 0; i < swimmers.size(); i++) {
-            AthleteMember s = (AthleteMember) swimmers.get(i);
+            AthleteMember s = swimmers.get(i);
             String dateText = (s.getTrainingDate() != null) ? s.getTrainingDate().format(formatter) : "Ukendt dato";
             System.out.println(" " + (i + 1) + ". " + s.getName()
                     + " (iD: " + s.getiD() + ")"
@@ -426,17 +461,24 @@ public class UserInterface {
             } else if (type.equalsIgnoreCase("Stævnetiden")) {
                 System.out.println("Indtast tid i hundredendedele sekund (fx 6532 for 01:05.32): ");
                 int newTime = Integer.parseInt(scanner.nextLine().trim());
+                boolean isBetter = controller.registerCompetitionResult(athleteMember, newTime);
 
-                controller.registerCompetitionResult(athleteMember, newTime);
-                System.out.println("Tiden er registreret.");
-
-            } else {
+                if (isBetter) {
+                    System.out.println("Ny bedste stævnetid er registreret");
+                }
+                else {
+                    System.out.println("Tiden blev ikke opdateret." + "Tiden skal være bedre end eksisterende");
+                }
+            }
+            else {
                 System.out.println("Ugyldigt valg! Indtast (træningstiden) eller (stævnetiden).");
             }
         } catch (NumberFormatException e) {
             System.out.println("Tiden skal være et helt tal.");
         } catch (DateTimeParseException e) {
             System.out.println("Ugyldig dato! Brug formatet dd-MM-yyyy (fx 27-11-2026).");
+        } catch (IOException e) {
+            System.out.println("Resultatet er ændret i programmet, men kunne ikke gemmes i filen");
         }
     }
 
@@ -458,8 +500,8 @@ public class UserInterface {
         }
 
 
-        printTop5Team("Juniorholdet", controller.getTop5Junior());
-        printTop5Team("Seniorholdet", controller.getTop5Senior());
+        printTop5Team("Juniorholdet", controller.getTop5JuniorForDiscipline(chosenDiscipline));
+        printTop5Team("Seniorholdet", controller.getTop5SeniorForDiscipline(chosenDiscipline));
     }
 
     private String formatTime(int timeInHundredths) {
@@ -515,9 +557,10 @@ public class UserInterface {
         for (Member member : members) {
             int fee = controller.getMembershipFee(member);
             String paymentStatus = member.isPaid() ? "Betalt" : "Ikke betalt";
-            System.out.println(member.getiD() + " | " + member.getName() + " | " + fee + " kr." + " | " +  paymentStatus);
+            System.out.println(member.getiD() + " | " + member.getName() + " | " + fee + " kr." + " | " + paymentStatus);
         }
     }
+
     private void showExpectedAnnualIncome() {
         int total = controller.getExpectedAnnualIncome();
         System.out.println("Den totale forventede indtægt for kontingenter er " + total + " kr.");

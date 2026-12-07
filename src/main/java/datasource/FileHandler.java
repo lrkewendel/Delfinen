@@ -3,22 +3,25 @@ package datasource;
 import DelfinenSwimTypes.Discipline;
 import position.AthleteMember;
 import position.Member;
+import position.ActivityType;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintStream;
-import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import java.util.HashSet;
+import java.util.Set;
 
 public class FileHandler {
 
     private String fileName;
-    private static final String HEADER = "iD;name;birthDate;address;email;phone;isActive;discipline;priceForMembership;trainingResult;trainingDate;competitionResult;paid";
-    private static final String LEGACY_HEADER = HEADER.substring(0, HEADER.lastIndexOf(';'));
+    private static final String LEGACY_HEADER = "iD;name;birthDate;address;email;phone;isActive;discipline;priceForMembership;trainingResult;trainingDate;competitionResult";
+    private static final String PAYMENT_HEADER = LEGACY_HEADER + ";paid";
+    private static final String HEADER = PAYMENT_HEADER + ";activityType";
     private int skippedLineCount;
 
     public FileHandler(String fileName) {
@@ -33,7 +36,6 @@ public class FileHandler {
             for (Member member : members) {
                 out.println(toCsvLine(member));
             }
-            out.close();
         }
     }
 
@@ -42,6 +44,8 @@ public class FileHandler {
         String trainingResult = "";
         String trainingDate = "";
         String competitionResult = "";
+        String discipline = member.getDiscipline() == null ? "" : member.getDiscipline().name();
+        String activityType = member.getActivityType() == null ? "" : member.getActivityType().name();
 
         if(member instanceof AthleteMember athleteMember) {
             trainingResult = String.valueOf(athleteMember.getTrainingResult());
@@ -56,12 +60,13 @@ public class FileHandler {
                 +member.getEmail() + ";"
                 +member.getPhone() + ";"
                 +member.isActive() + ";"
-                +member.getDiscipline() + ";"
+                +discipline + ";"
                 +member.getPriceForMembership() + ";"
                 +trainingResult + ";"
                 +trainingDate + ";"
                 +competitionResult + ";"
-                +member.isPaid();
+                +member.isPaid() + ";"
+                +activityType;
     }
 
     public int getSkippedLineCount() {
@@ -72,6 +77,7 @@ public class FileHandler {
         throws FileNotFoundException{
 
         List<Member> members = new ArrayList<>();
+        Set<Integer> memberIds = new HashSet<>();
         skippedLineCount = 0;
 
         Scanner fileScanner = new Scanner(new File(fileName), "UTF-8");
@@ -80,7 +86,7 @@ public class FileHandler {
         while (fileScanner.hasNextLine()){
             String line = fileScanner.nextLine();
 
-            if(firstLine && (line.equals(HEADER) || line.equals(LEGACY_HEADER))){
+            if(firstLine && (line.equals(HEADER) || line.equals(PAYMENT_HEADER) || line.equals(LEGACY_HEADER))){
                 firstLine = false;
                 continue;
             }
@@ -88,10 +94,12 @@ public class FileHandler {
             firstLine = false;
             Member member = parseMember(line);
 
-            if(member != null){
-                members.add(member);
-            } else {
+            if(member == null) {
                 skippedLineCount++;
+            } else if (!memberIds.add(member.getiD())) {
+                skippedLineCount++;
+            } else {
+                members.add(member);
             }
         }
         fileScanner.close();
@@ -101,7 +109,7 @@ public class FileHandler {
     private Member parseMember(String line) {
         String[] fields = line.split(";", -1);
 
-        if (fields.length != 12 && fields.length != 13) {
+        if (fields.length < 12 || fields.length > 14) {
             return null;
         }
 
@@ -112,30 +120,53 @@ public class FileHandler {
             String address = fields[3];
             String email = fields[4];
             int phone = Integer.parseInt(fields[5]);
-            boolean isActive = Boolean.parseBoolean(fields[6]);
-            Discipline discipline = Discipline.valueOf(fields[7]);
-            int priceForMembership = Integer.parseInt(fields[8]);
-
-            if (fields.length == 13 && !fields[12].equalsIgnoreCase("true") && !fields[12].equalsIgnoreCase("false")) {
+            if (!fields[6].equalsIgnoreCase("true") && !fields[6].equalsIgnoreCase("false")) {
                 return null;
             }
-            boolean paid = fields.length == 13 && Boolean.parseBoolean(fields[12]);
-            Member member;
+            boolean isActive = Boolean.parseBoolean(fields[6]);
+            Discipline discipline = fields[7].isEmpty() ? null : Discipline.valueOf(fields[7]);
+            int priceForMembership = Integer.parseInt(fields[8]);
 
-            if (!fields[9].isEmpty() && !fields[11].isEmpty()) {
-                int trainingResult = Integer.parseInt(fields[9]);
-                LocalDate trainingDate = fields[10].isEmpty() ? null : LocalDate.parse(fields[10]);
-                int competitionResult = Integer.parseInt(fields[11]);
+            boolean paid = false;
 
-                member = new AthleteMember(iD, name, birthDate, address, email, phone, isActive, discipline, priceForMembership, trainingResult, trainingDate, competitionResult);
+            if (fields.length >= 13) {
+                if (!fields[12].equalsIgnoreCase("true") && !fields[12].equalsIgnoreCase("false")) {
+                    return null;
+                }
+                paid = Boolean.parseBoolean(fields[12]);
+            }
+            ActivityType activityType;
+            if (fields.length == 14) {
+                activityType = fields[13].isEmpty() ? null : ActivityType.valueOf(fields[13]);
             }
             else {
-                member = new Member(iD, name, birthDate, address, email, phone, isActive, discipline, priceForMembership);
+                boolean hasResultData = !fields[9].isEmpty() || !fields[10].isEmpty() || !fields[11].isEmpty();
+                if (!isActive && hasResultData) {
+                    return null;
+                }
+                if (!isActive) {
+                    activityType = null;
+                } else {
+                    activityType = hasResultData ? ActivityType.COMPETITIVE : ActivityType.RECREATIONAL;
+                }
+            }
+            Member member;
+            if (activityType == ActivityType.COMPETITIVE) {
+                int trainingResult = fields[9].isEmpty() ? 0 : Integer.parseInt(fields[9]);
+
+                LocalDate trainingDate = fields[10].isEmpty() ? null : LocalDate.parse(fields[10]);
+
+                int competitionResult = fields[11].isEmpty() ? 0 : Integer.parseInt(fields[11]);
+
+                member = new AthleteMember(iD, name, birthDate, address, email, phone, isActive, discipline, priceForMembership, trainingResult, trainingDate, competitionResult);
+            } else {
+                member = new Member (iD, name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);
             }
             if (paid) {
                 member.registerPayment();
             }
             return member;
+
         } catch (IllegalArgumentException | DateTimeParseException e) {
             return null;
         }

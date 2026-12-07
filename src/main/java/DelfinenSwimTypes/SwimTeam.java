@@ -22,7 +22,7 @@ public class SwimTeam {
         }
 
         for (Member member : MembersFromFile) {
-            if (member instanceof AthleteMember athleteMember) {
+            if (member instanceof AthleteMember athleteMember && athleteMember.isActive()) {
                 if (athleteMember.getAge() >= 18) {
                     seniorTeam.add(athleteMember);
                 } else {

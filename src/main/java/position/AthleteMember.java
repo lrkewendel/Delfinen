@@ -11,7 +11,7 @@ public class AthleteMember extends Member{
     private int competitionResult;
 
     public AthleteMember(int iD, String name, LocalDate birthDate, String address, String email, int phone, boolean isActive, Discipline discipline, int priceForMembership, int trainingResult, LocalDate trainingDate, int competitionResult){
-        super(iD, name, birthDate, address, email, phone, isActive, discipline, priceForMembership);
+        super(iD, name, birthDate, address, email, phone, isActive, discipline, priceForMembership, ActivityType.COMPETITIVE);
         this.trainingResult = trainingResult;
         this.trainingDate = trainingDate;
         this.competitionResult = competitionResult;

@@ -25,11 +25,12 @@ public class Chairman {
                               String address, String email, int phone,
                               boolean isActive, Discipline discipline,
                               int priceForMembership, ActivityType activityType) {
-
-        Member member = new Member(
-                count, name, birthDate, address, email, phone,
-                isActive, discipline, priceForMembership, activityType
-        );
+        Member member;
+        if (activityType == ActivityType.COMPETITIVE) {
+            member = new AthleteMember(count, name, birthDate, address, email, phone, isActive, discipline, priceForMembership, 0, null, 0);
+        } else {
+            member = new Member(count, name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);
+        }
         listOfMembers.add(member);
         count++;
         return member;
