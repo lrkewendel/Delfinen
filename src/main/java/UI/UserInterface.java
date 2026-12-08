@@ -11,6 +11,9 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.io.PrintStream;
 import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -72,15 +75,17 @@ public class UserInterface {
         while (true) {
             System.out.println("Formand:");
             System.out.println("1. Opret medlem");
+            System.out.println("2. Se medlemsoversigt");
             System.out.println("0. Tilbage til hovedmenu");
 
             String choice = scanner.nextLine().trim();
             switch (choice) {
                 case "1" -> createMember();
+                case "2" -> showMembers();
                 case "0" -> {
                     return;
                 }
-                default -> System.out.println("Ugyldigt input. Vælg 0 eller 1");
+                default -> System.out.println("Ugyldigt input. Vælg 0, 1 eller 2");
             }
         }
     }
@@ -257,18 +262,18 @@ public class UserInterface {
 
             boolean isActive = readMembershipType();
             ActivityType activityType = null;
-            Discipline discipline = null;
+            List<Discipline> disciplines = List.of();
 
             if(isActive) {
                 activityType = readActivityType();
-                discipline = readDiscipline();
+                disciplines = readDisciplines(scanner, System.out);
             }
 
             // Member beregner kontigent  i getPriceForMembership()
             int priceForMembership = 0;
 
             try {
-                Member member = controller.createMember(name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);
+                Member member = controller.createMemberWithDisciplines(name, birthDate, address, email, phone, isActive, disciplines, priceForMembership, activityType);
                 System.out.println("Medlemmet " + member.getName() + " er oprettet med medlemsnummer " + member.getiD() + ".");
                 //Afslutter metoden og vender tilbage til menuen
                 return;
@@ -369,26 +374,38 @@ public class UserInterface {
         }
     }
 
-    // NYT: Vælger én disciplin til jeres nuværende Member-konstruktør
-    private Discipline readDiscipline() {
+    // Første valg er primær disciplin for de eksisterende resultater.
+    static List<Discipline> readDisciplines(Scanner scanner, PrintStream out) {
+        Set<Discipline> disciplines = new LinkedHashSet<>();
+        out.println("Vælg en eller flere discipliner. Første valg er primær disciplin.");
+        out.println("Tider og top 5 gælder kun den primære disciplin.");
         while (true) {
-            System.out.println("Vælg disciplin:");
-            System.out.println("1. Butterfly");
-            System.out.println("2. Crawl");
-            System.out.println("3. Rygcrawl");
-            System.out.println("4. Brystsvømning");
+            out.println("1. Butterfly");
+            out.println("2. Crawl");
+            out.println("3. Rygcrawl");
+            out.println("4. Brystsvømning");
+            out.println("0. Færdig");
+            out.println("Valgte discipliner: " + disciplines);
 
-            switch (scanner.nextLine().strip()) {
-                case "1":
-                    return Discipline.BUTTERFLY;
-                case "2":
-                    return Discipline.CRAWL;
-                case "3":
-                    return Discipline.BACKSTROKE;
-                case "4":
-                    return Discipline.BREASTSTROKE;
-                default:
-                    System.out.println("Du skal vælge et tal fra 1 til 4.");
+            String choice = scanner.nextLine().strip();
+            if (choice.equals("0")) {
+                if (!disciplines.isEmpty()) {
+                    return List.copyOf(disciplines);
+                }
+                out.println("Du skal vælge mindst én disciplin.");
+                continue;
+            }
+            Discipline discipline = switch (choice) {
+                case "1" -> Discipline.BUTTERFLY;
+                case "2" -> Discipline.CRAWL;
+                case "3" -> Discipline.BACKSTROKE;
+                case "4" -> Discipline.BREASTSTROKE;
+                default -> null;
+            };
+            if (discipline == null) {
+                out.println("Du skal vælge et tal fra 0 til 4.");
+            } else if (!disciplines.add(discipline)) {
+                out.println("Den disciplin er allerede valgt.");
             }
         }
     }
@@ -404,7 +421,8 @@ public class UserInterface {
             System.out.println("iD: " + swimmer.getiD()
                     + " | Navn: " + swimmer.getName()
                     + " | Alder: " + swimmer.getAge() + " år"
-                    + " | Disciplin: " + swimmer.getDiscipline());
+                    + " | Discipliner: " + swimmer.getDisciplines()
+                    + " | Primær disciplin: " + swimmer.getDiscipline());
         }
     }
 
@@ -451,7 +469,8 @@ public class UserInterface {
 
         System.out.println("\n=== Resultater for " + athlete.getName() + " (iD: " + athlete.getiD() + ") ===");
         System.out.println("Hold: " + (athlete.getAge() >= 18 ? "Seniorholdet" : "Juniorholdet"));
-        System.out.println("Aktiv disciplin: " + athlete.getDiscipline());
+        System.out.println("Discipliner: " + athlete.getDisciplines());
+        System.out.println("Resultater for primær disciplin: " + athlete.getDiscipline());
         System.out.println("Bedste træningstid: " + formatTime(athlete.getTrainingResult()) + " (Dato: " + trainingDateText + ")");
         System.out.println("Bedste stævnetid: " + formatTime(athlete.getCompetitionResult()));
 
@@ -515,7 +534,8 @@ public class UserInterface {
             return;
         }
 
-        System.out.println("Du har valgt: " + athleteMember.getName() + ". (Aktiv i disciplin: " + athleteMember.getDiscipline() + ").");
+        System.out.println("Du har valgt: " + athleteMember.getName() + ". Discipliner: " + athleteMember.getDisciplines());
+        System.out.println("Resultater kan registreres for primær disciplin: " + athleteMember.getDiscipline());
         System.out.println("Vælg en disciplin: | BUTTERFLY | CRAWL | BACKSTROKE | BREASTSTROKE |.");
         Discipline chosenDiscipline;
         try {
@@ -526,7 +546,7 @@ public class UserInterface {
         }
 
         if (!athleteMember.isActiveInDiscipline(chosenDiscipline)) {
-            System.out.println("Afvist! Svømmer er ikke aktiv i den disciplin.");
+            System.out.println("Afvist! Resultater kan kun registreres for den primære disciplin.");
             return;
         }
 
@@ -669,12 +689,48 @@ public class UserInterface {
         int total = controller.getExpectedAnnualIncome();
         System.out.println("Den totale forventede indtægt for kontingenter er " + total + " kr.");
     }
+    private void showMembers(){
+        printMembers(controller.getMembers(), System.out);
+    }
+
+    public static void printMembers(List<Member> members, java.io.PrintStream out) {
+
+        if(members.isEmpty()){
+            out.println("Der er ingen medlemmer endnu");
+            return;
+        }
+        out.println("\nMedlemsoversigt:");
+        out.printf("%-6s %-25s %-6s %-8s %-10s %s%n",
+                "ID",
+                "Navn",
+                "Alder",
+                "Status",
+                "Telefon",
+                "E-mail");
+
+        out.println("-".repeat(90));
+
+        for(Member member : members){
+            String status = member.isActive() ? "Aktiv" : "Passiv";
+
+            out.printf("%-6d %-25s %-6d %-8s %-10d %s%n",
+            member.getiD(),
+            member.getName(),
+            member.getAge(),
+            status,
+            member.getPhone(),
+            member.getEmail()
+
+            );
+        }
+        out.println("\nAntal medlemmer: " + members.size());
+    }
     private void showPaymentOverview() {
         int expectedIncome = controller.getExpectedAnnualIncome();
         int paidIncome = controller.getPaidIncome();
         int outstandingIncome = controller.getUnpaidIncome();
 
-        System.out.println("\nKontingentoversigt:");
+        System.out.println("Kontingentoversigt:");
         System.out.println("Forventet kontingentindtægt: " + expectedIncome + " kr.");
         System.out.println("Indbetalt kontingent: " + paidIncome + " kr.");
         System.out.println("Manglende kontingent: " + outstandingIncome + " kr.");
