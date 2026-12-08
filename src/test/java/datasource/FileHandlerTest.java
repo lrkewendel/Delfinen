@@ -19,6 +19,45 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class FileHandlerTest {
 
+    @Test
+    void extraDisciplinesSurviveReloadWithoutChangingPrimaryResults() throws Exception {
+        LocalDate date = LocalDate.of(2026, 11, 20);
+        AthleteMember athlete = new AthleteMember(1, "Anna",
+                LocalDate.of(2000, 1, 1), "Testvej 1", "anna@example.com",
+                12345678, true, Discipline.CRAWL, 0, 6500, date, 6400);
+        athlete.addDiscipline(Discipline.BUTTERFLY);
+        athlete.addDiscipline(Discipline.BACKSTROKE);
+        athlete.registerPayment();
+        Member recreational = new Member(2, "Bo", LocalDate.of(2000, 1, 1),
+                "Testvej 2", "bo@example.com", 23456789, true,
+                Discipline.BREASTSTROKE, 0);
+        recreational.addDiscipline(Discipline.CRAWL);
+        Member passive = new Member(3, "Clara", LocalDate.of(2000, 1, 1),
+                "Testvej 3", "clara@example.com", 34567890, false, null, 0);
+
+        FileHandler handler = new FileHandler(TEST_FILE);
+        handler.saveMembers(List.of(athlete, recreational, passive));
+        // To gennemløb sikrer, at rækkefølgen også bevares ved næste gemning.
+        for (int i = 0; i < 2; i++) {
+            List<Member> members = handler.loadMembers();
+            assertEquals(0, handler.getSkippedLineCount());
+            assertEquals(3, members.size());
+            AthleteMember loaded = assertInstanceOf(AthleteMember.class, members.get(0));
+            assertEquals(List.of(Discipline.CRAWL, Discipline.BUTTERFLY, Discipline.BACKSTROKE),
+                    List.copyOf(loaded.getDisciplines()));
+            assertEquals(Discipline.CRAWL, loaded.getDiscipline());
+            assertEquals(6500, loaded.getTrainingResult());
+            assertEquals(date, loaded.getTrainingDate());
+            assertEquals(6400, loaded.getCompetitionResult());
+            assertTrue(loaded.isPaid());
+            assertFalse(loaded.isActiveInDiscipline(Discipline.BUTTERFLY));
+            assertEquals(List.of(Discipline.BREASTSTROKE, Discipline.CRAWL),
+                    List.copyOf(members.get(1).getDisciplines()));
+            assertTrue(members.get(2).getDisciplines().isEmpty());
+            handler.saveMembers(members);
+        }
+    }
+
     private static final String TEST_FILE = "test-members.csv";
 
     @AfterEach

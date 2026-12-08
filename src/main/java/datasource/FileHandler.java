@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Scanner;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class FileHandler {
 
@@ -44,7 +45,9 @@ public class FileHandler {
         String trainingResult = "";
         String trainingDate = "";
         String competitionResult = "";
-        String discipline = member.getDiscipline() == null ? "" : member.getDiscipline().name();
+        // Primær disciplin står først, så eksisterende tider bevarer deres disciplin.
+        String discipline = member.getDisciplines().stream()
+                .map(Discipline::name).collect(Collectors.joining(","));
         String activityType = member.getActivityType() == null ? "" : member.getActivityType().name();
 
         if(member instanceof AthleteMember athleteMember) {
@@ -124,7 +127,13 @@ public class FileHandler {
                 return null;
             }
             boolean isActive = Boolean.parseBoolean(fields[6]);
-            Discipline discipline = fields[7].isEmpty() ? null : Discipline.valueOf(fields[7]);
+            List<Discipline> disciplines = new ArrayList<>();
+            if (!fields[7].isEmpty()) {
+                for (String value : fields[7].split(",", -1)) {
+                    disciplines.add(Discipline.valueOf(value.strip()));
+                }
+            }
+            Discipline discipline = disciplines.isEmpty() ? null : disciplines.get(0);
             int priceForMembership = Integer.parseInt(fields[8]);
 
             boolean paid = false;
@@ -161,6 +170,11 @@ public class FileHandler {
                 member = new AthleteMember(iD, name, birthDate, address, email, phone, isActive, discipline, priceForMembership, trainingResult, trainingDate, competitionResult);
             } else {
                 member = new Member (iD, name, birthDate, address, email, phone, isActive, discipline, priceForMembership, activityType);
+            }
+            if (isActive) {
+                for (Discipline selected : disciplines) {
+                    member.addDiscipline(selected);
+                }
             }
             if (paid) {
                 member.registerPayment();

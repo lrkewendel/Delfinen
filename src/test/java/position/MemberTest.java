@@ -1,12 +1,37 @@
 package position;
 
 import DelfinenSwimTypes.Discipline;
+import UI.UserInterface;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MemberTest {
+    @Test
+    void extraDisciplinesPreservePrimaryAndIgnoreDuplicates() {
+        youngMember.addDiscipline(Discipline.BUTTERFLY);
+        youngMember.addDiscipline(Discipline.CRAWL);
+
+        assertEquals(List.of(Discipline.CRAWL, Discipline.BUTTERFLY),
+                List.copyOf(youngMember.getDisciplines()));
+        assertEquals(Discipline.CRAWL, youngMember.getDiscipline());
+        assertThrows(UnsupportedOperationException.class,
+                () -> youngMember.getDisciplines().clear());
+        assertThrows(IllegalArgumentException.class,
+                () -> youngMember.addDiscipline(null));
+    }
+
+    @Test
+    void passiveMembersCannotHaveExtraDisciplines() {
+        assertTrue(passiveAdultMember.getDisciplines().isEmpty());
+        assertThrows(IllegalArgumentException.class,
+                () -> passiveAdultMember.addDiscipline(Discipline.BUTTERFLY));
+    }
 
     private Member youngMember;
     private Member olderMember;
@@ -119,4 +144,45 @@ class MemberTest {
         // Act + Assert
         assertThrows(IllegalArgumentException.class, () -> new Member(0,"Test", futureBirthDate, "Testvej 1", "test@example.com", 12345678, true, Discipline.BUTTERFLY,0));
     }
+    private String getOverviewOutput(List<Member> members) {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        try (PrintStream out = new PrintStream(buffer, true, StandardCharsets.UTF_8)) {
+            UserInterface.printMembers(members, out);
+        }
+        return buffer.toString(StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void overviewShowsMessageWhenNoMembersExist() {
+        String output = getOverviewOutput(List.of());
+
+        assertEquals("Der er ingen medlemmer endnu", output.strip());
+    }
+
+    @Test
+    void overviewShowsMemberDetailsAndCorrectStatus() {
+        String output = getOverviewOutput(List.of(youngMember, passiveAdultMember));
+
+        // Sammenlign indholdet uden at afhænge af kolonnernes bredde.
+        List<String> rows = output.lines()
+                .map(line -> line.strip().replaceAll("\\s+", " "))
+                .toList();
+
+        assertTrue(rows.contains("ID Navn Alder Status Telefon E-mail"));
+        assertTrue(rows.contains("18 Ung aktiv " + youngMember.getAge()
+                + " Aktiv 12345678 ung@example.com"));
+        assertTrue(rows.contains("30 Voksen passiv " + passiveAdultMember.getAge()
+                + " Passiv 12345678 passivvoksen@example.com"));
+        assertEquals(1, rows.stream().filter(row -> row.startsWith("18 ")).count());
+        assertEquals(1, rows.stream().filter(row -> row.startsWith("30 ")).count());
+    }
+
+    @Test
+    void overviewShowsHeadingAndTotalNumberOfMembers() {
+        String output = getOverviewOutput(List.of(youngMember, passiveAdultMember));
+
+        assertTrue(output.contains("Medlemsoversigt:"));
+        assertTrue(output.strip().endsWith("Antal medlemmer: 2"));
+    }
+
 }
