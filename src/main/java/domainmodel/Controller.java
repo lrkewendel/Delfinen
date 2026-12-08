@@ -47,6 +47,28 @@ public class Controller {
         return false;
     }
 
+    public Member createMemberWithDisciplines(String name, LocalDate birthDate,
+            String address, String email, int phone, boolean isActive,
+            List<Discipline> disciplines, int priceForMembership,
+            ActivityType activityType)
+
+            throws IOException {
+        if (disciplines == null || disciplines.stream().anyMatch(d -> d == null)
+                || (isActive && disciplines.isEmpty())
+                || (!isActive && !disciplines.isEmpty())) {
+            throw new IllegalArgumentException("Aktive medlemmer skal vælge mindst én disciplin; passive ingen.");
+        }
+
+        Discipline primary = disciplines.isEmpty() ? null : disciplines.get(0);
+        Member member = chairman.creatMember(name, birthDate, address, email,
+                phone, isActive, primary, priceForMembership, activityType);
+        for (Discipline discipline : disciplines) {
+            member.addDiscipline(discipline);
+        }
+        saveMembers();
+        return member;
+    }
+
     public int getExpectedAnnualIncome() {
         return cashier.calculateExpectedAnnualIncome(getMembers(), LocalDate.now());
     }

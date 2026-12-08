@@ -4,6 +4,9 @@ import DelfinenSwimTypes.Discipline;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.Set;
+import java.util.LinkedHashSet;
+import java.util.Collections;
 import java.time.temporal.ChronoUnit;
 
 public class Member {
@@ -21,6 +24,7 @@ public class Member {
     private int phone;
     private boolean isActive;
     private Discipline discipline;
+    private final Set<Discipline> disciplines = new LinkedHashSet<>();
     private int priceForMembership;
     private boolean paid = false;
     private ActivityType activityType;
@@ -55,6 +59,9 @@ public class Member {
         this.phone = phone;
         this.isActive = isActive;
         this.discipline = isActive ? discipline : null;
+        if (this.discipline != null) {
+            disciplines.add(this.discipline);
+        }
         this.priceForMembership = priceForMembership;
         this.activityType = isActive ? activityType : null;
 
@@ -148,6 +155,21 @@ public class Member {
 
     public Discipline getDiscipline() {
         return discipline;
+    }
+
+    // Rækkefølgen bevares: den første disciplin er den primære.
+    public Set<Discipline> getDisciplines() {
+        return Collections.unmodifiableSet(disciplines);
+    }
+
+    public void addDiscipline(Discipline discipline) {
+        if (!isActive) {
+            throw new IllegalArgumentException("Passive medlemmer kan ikke vælge discipliner.");
+        }
+        if (discipline == null) {
+            throw new IllegalArgumentException("Vælg en gyldig disciplin.");
+        }
+        disciplines.add(discipline);
     }
 
     public int getPriceForMembership() {

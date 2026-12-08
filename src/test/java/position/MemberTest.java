@@ -12,6 +12,27 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MemberTest {
+    @Test
+    void extraDisciplinesPreservePrimaryAndIgnoreDuplicates() {
+        youngMember.addDiscipline(Discipline.BUTTERFLY);
+        youngMember.addDiscipline(Discipline.CRAWL);
+
+        assertEquals(List.of(Discipline.CRAWL, Discipline.BUTTERFLY),
+                List.copyOf(youngMember.getDisciplines()));
+        assertEquals(Discipline.CRAWL, youngMember.getDiscipline());
+        assertThrows(UnsupportedOperationException.class,
+                () -> youngMember.getDisciplines().clear());
+        assertThrows(IllegalArgumentException.class,
+                () -> youngMember.addDiscipline(null));
+    }
+
+    @Test
+    void passiveMembersCannotHaveExtraDisciplines() {
+        assertTrue(passiveAdultMember.getDisciplines().isEmpty());
+        assertThrows(IllegalArgumentException.class,
+                () -> passiveAdultMember.addDiscipline(Discipline.BUTTERFLY));
+    }
+
     private Member youngMember;
     private Member olderMember;
     private Member passiveYoungMember;
