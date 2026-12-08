@@ -13,4 +13,6 @@
 
 
 # Start program
-Sådan starter du programmet...
+Sådan starter du programmet:
+Du skal finde klassen 'Main' - derefter tryk "Run 'Main'"
+Derefter vil du få en flot menu frem, hvorved du kan slå dig løs i programmet..
