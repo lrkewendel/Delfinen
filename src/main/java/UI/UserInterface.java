@@ -92,6 +92,7 @@ public class UserInterface {
             System.out.println("2. Registrer betaling");
             System.out.println("3. Se samlet forventet indtægt");
             System.out.println("4. Se restanceliste");
+            System.out.println("5. Se indbetalt og manglende kontingent");
             System.out.println("0. Tilbage til hovedmenu");
 
             String choice = scanner.nextLine().trim();
@@ -100,10 +101,11 @@ public class UserInterface {
                 case "2" -> registerPayment();
                 case "3" -> showExpectedAnnualIncome();
                 case "4" -> showMembersInArrears();
+                case "5" -> showPaymentOverview();
                 case "0" -> {
                     return;
                 }
-                default -> System.out.println("Ugyldigt input. Vælg et tal fra 0 til 4");
+                default -> System.out.println("Ugyldigt input. Vælg et tal fra 0 til 5");
             }
         }
     }
@@ -666,5 +668,15 @@ public class UserInterface {
     private void showExpectedAnnualIncome() {
         int total = controller.getExpectedAnnualIncome();
         System.out.println("Den totale forventede indtægt for kontingenter er " + total + " kr.");
+    }
+    private void showPaymentOverview() {
+        int expectedIncome = controller.getExpectedAnnualIncome();
+        int paidIncome = controller.getPaidIncome();
+        int outstandingIncome = controller.getUnpaidIncome();
+
+        System.out.println("\nKontingentoversigt:");
+        System.out.println("Forventet kontingentindtægt: " + expectedIncome + " kr.");
+        System.out.println("Indbetalt kontingent: " + paidIncome + " kr.");
+        System.out.println("Manglende kontingent: " + outstandingIncome + " kr.");
     }
 }
