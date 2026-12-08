@@ -1,5 +1,6 @@
 package UI;
 
+import Competitions.Competition;
 import DelfinenSwimTypes.Discipline;
 import domainmodel.Controller;
 import position.*;
@@ -114,6 +115,7 @@ public class UserInterface {
             System.out.println("2. Se medlems svømmeresultater");
             System.out.println("3. Se top 5");
             System.out.println("4. Registrer en svømmetid");
+            System.out.println("5. Opret stævne");
             System.out.println("0. Tilbage til hovedmenu");
 
             String choice = scanner.nextLine().trim();
@@ -122,11 +124,85 @@ public class UserInterface {
                 case "2" -> showAthleteResults();
                 case "3" -> showTop5();
                 case "4" -> registerSwimResult();
+                case "5" -> registerCompetition();
                 case "0" -> {
                     return;
                 }
                 default -> System.out.println("Ugyldigt input. Vælg et tal fra 0 til 4.");
             }
+        }
+    }
+
+    private void registerCompetition() {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        try {
+            controller.sortAthletes();
+        } catch (FileNotFoundException e) {
+            System.out.println("Medlemmer kunne ikke indlæses.");
+            return;
+        }
+
+        System.out.println("Indtast svømmers iD: ");
+        int iD;
+        try {
+            iD = Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            System.out.println("iD skal være et tal.");
+            return;
+        }
+
+        AthleteMember athleteMember = controller.findAthleteByID(iD);
+        if (athleteMember == null) {
+            System.out.println("Ingen konkurrencesvømmer med iD " + iD + " fundet.");
+            return;
+        }
+
+        System.out.println("Du har valgt: " + athleteMember.getName() + " (Aktiv disciplin: " + athleteMember.getDiscipline() + ").");
+        System.out.println("Vælg en disciplin: | BUTTERFLY | CRAWL | BACKSTROKE | BREASTSTROKE |.");
+        Discipline chosenDiscipline;
+        try {
+            chosenDiscipline = Discipline.valueOf(scanner.nextLine().trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Det er ikke en gyldig disciplin.");
+            return;
+        }
+
+        if (!athleteMember.isActiveInDiscipline(chosenDiscipline)) {
+            System.out.println("Afvist! Svømmer er ikke aktiv i den disciplin.");
+            return;
+        }
+
+        try {
+            System.out.println("Indtast navn på stævne: ");
+            String competitionName = scanner.nextLine().trim();
+
+            System.out.println("Indtast dato (dd-MM-yyyy): ");
+            LocalDate date = LocalDate.parse(scanner.nextLine().trim(), formatter);
+
+            System.out.println("Indtast placering: ");
+            int placement = Integer.parseInt(scanner.nextLine().trim());
+
+            System.out.println("Indtast tid i hundredendedele sekund (fx 6532 for 01:05.32): ");
+            int newTime = Integer.parseInt(scanner.nextLine().trim());
+
+            int previousBest = athleteMember.getCompetitionResult();
+            boolean registered = controller.registerCompetition(athleteMember, competitionName, date, chosenDiscipline, placement, newTime);
+
+            if (registered) {
+                System.out.println("Stævneresultat er registreret for " + athleteMember.getName() + ".");
+                if (previousBest <= 0 || newTime < previousBest) {
+                    System.out.println("Ny bedste stævnetid: " + formatTime(newTime));
+                }
+            } else {
+                System.out.println("Stævneresultatet kunne ikke registreres. Tjek at navn, placering og tid er gyldige.");
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Tid og placering skal være et helt tal.");
+        } catch (DateTimeParseException e) {
+            System.out.println("Ugyldig dato! Brug formatet dd-MM-yyyy (fx 27-11-2026).");
+        } catch (IOException e) {
+            System.out.println("Resultatet er registreret i programmet, men kunne ikke gemmes i filen.");
         }
     }
 
@@ -376,6 +452,20 @@ public class UserInterface {
         System.out.println("Aktiv disciplin: " + athlete.getDiscipline());
         System.out.println("Bedste træningstid: " + formatTime(athlete.getTrainingResult()) + " (Dato: " + trainingDateText + ")");
         System.out.println("Bedste stævnetid: " + formatTime(athlete.getCompetitionResult()));
+
+        List<Competition> competitions = athlete.getCompetitions();
+        if (competitions.isEmpty()) {
+            System.out.println("Ingen stævner registreret endnu.");
+        } else {
+            System.out.println("\n--- Stævneresultater ---");
+            for (Competition comp : competitions) {
+                System.out.println("Stævne: " + comp.getName()
+                        + " | Dato: " + comp.getDate().format(formatter)
+                        + " | Disciplin: " + comp.getDiscipline()
+                        + " | Placering: " + comp.getPlacement()
+                        + " | Tid: " + formatTime(comp.getTime()));
+            }
+        }
     }
 
     private void printTop5Team(String teamTitle, List<AthleteMember> swimmers) {
@@ -459,22 +549,34 @@ public class UserInterface {
                 }
 
             } else if (type.equalsIgnoreCase("Stævnetiden")) {
+                System.out.println("Indtast navn på stævne: ");
+                String competitionName = scanner.nextLine().trim();
+
+                System.out.println("Indtast dato (dd-MM-yyyy): ");
+                LocalDate date = LocalDate.parse(scanner.nextLine().trim(), formatter);
+
+                System.out.println("Indtast placering: ");
+                int placement = Integer.parseInt(scanner.nextLine().trim());
+
                 System.out.println("Indtast tid i hundredendedele sekund (fx 6532 for 01:05.32): ");
                 int newTime = Integer.parseInt(scanner.nextLine().trim());
-                boolean isBetter = controller.registerCompetitionResult(athleteMember, newTime);
 
-                if (isBetter) {
-                    System.out.println("Ny bedste stævnetid er registreret");
+                int previousBest = athleteMember.getCompetitionResult();
+                boolean registered = controller.registerCompetition(athleteMember, competitionName, date, chosenDiscipline, placement, newTime);
+
+                if (registered) {
+                    System.out.println("Stævneresultat er registreret for " + athleteMember.getName() + ".");
+                    if (previousBest <= 0 || newTime < previousBest) {
+                        System.out.println("Ny bedste stævnetid: " + formatTime(newTime));
+                    }
+                } else {
+                    System.out.println("Stævneresultatet kunne ikke registreres. Tjek at navn, placering og tid er gyldige.");
                 }
-                else {
-                    System.out.println("Tiden blev ikke opdateret." + "Tiden skal være bedre end eksisterende");
-                }
-            }
-            else {
+            } else {
                 System.out.println("Ugyldigt valg! Indtast (træningstiden) eller (stævnetiden).");
             }
         } catch (NumberFormatException e) {
-            System.out.println("Tiden skal være et helt tal.");
+            System.out.println("Tiden og placeringen skal være et helt tal.");
         } catch (DateTimeParseException e) {
             System.out.println("Ugyldig dato! Brug formatet dd-MM-yyyy (fx 27-11-2026).");
         } catch (IOException e) {

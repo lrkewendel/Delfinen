@@ -1,4 +1,5 @@
 package domainmodel;
+import Competitions.Competition;
 import DelfinenSwimTypes.Discipline;
 import position.ActivityType;
 import position.Cashier;
@@ -85,12 +86,24 @@ public class Controller {
         return isBetter;
     }
 
-    public boolean registerCompetitionResult(AthleteMember athlete, int newTime) throws IOException {
-        boolean isBetter = trainer.registerCompetitionResult(athlete, newTime);
-        if (isBetter) {
+    public boolean registerCompetition(AthleteMember athlete, String competitionName, LocalDate date, Discipline discipline, int placement, int newTime) throws IOException {
+        if (athlete == null) {
+            return false;
+        }
+
+        boolean registered = trainer.registerCompetition(athlete, competitionName, date, discipline, placement, newTime);
+        if (registered) {
             saveLoadedMembers();
         }
-        return isBetter;
+        return registered;
+    }
+
+    public List<Competition> getCompetitionsForAthlete(int athleteId) {
+        AthleteMember athlete = findAthleteByID(athleteId);
+        if (athlete == null) {
+            return List.of();
+        }
+        return athlete.getCompetitions();
     }
 
     public void loadMembers() throws IOException {
