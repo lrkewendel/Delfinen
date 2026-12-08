@@ -1,5 +1,6 @@
 package position;
 
+import Competitions.Competition;
 import DelfinenSwimTypes.Discipline;
 import DelfinenSwimTypes.SwimTeam;
 
@@ -31,19 +32,25 @@ public class Trainer {
         return false;
     }
 
-    public boolean registerCompetitionResult(AthleteMember athleteMember, int newTime){
-        if (athleteMember == null || newTime <= 0) {
+    public boolean registerCompetition(AthleteMember athleteMember, String competitionName, LocalDate date, Discipline discipline, int placement, int newTime) {
+        if (athleteMember == null || competitionName == null || competitionName.isBlank() || date == null || discipline == null) {
             return false;
         }
-        if (athleteMember.getDiscipline() == null || !athleteMember.isActiveInDiscipline(athleteMember.getDiscipline())) {
+        if (newTime <= 0 || placement <= 0) {
+            return false;
+        }
+        if (!athleteMember.isActiveInDiscipline(discipline)) {
             return false;
         }
 
+        Competition competition = new Competition(competitionName, date, discipline, placement, newTime);
+        athleteMember.addCompetition(competition);
+
         if (athleteMember.getCompetitionResult() <= 0 || newTime < athleteMember.getCompetitionResult()) {
             athleteMember.setCompetitionResult(newTime);
-            return true;
         }
-        return false;
+
+        return true;
     }
 
     public Map<Discipline, List<AthleteMember>> getTop5Senior(){
