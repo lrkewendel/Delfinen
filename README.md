@@ -13,7 +13,9 @@
 
 
 # Start program
-Sådan starter du programmet...
+Sådan starter du programmet:
+Du skal finde klassen 'Main' - derefter tryk "Run 'Main'"
+Derefter vil du få en flot menu frem, hvorved du kan slå dig løs i programmet..
 
 # Krav
 | Nr. | Krav | Opfyldt? |
@@ -34,7 +36,6 @@ Sådan starter du programmet...
 | F14 | Alle data (medlemmer, betalinger og resultater) gemmes i tekstfiler og indlæses, når programmet starter. Lukker man programmet og starter det igen, er intet gået tabt. | ✅ 
 
 # Udvidelser
-
 | Nr. | Udvidelse | Opfyldt? |
 |:---:|---|:---:|
 | U1 | Formanden kan rette et medlems oplysninger, fx skifte mellem aktiv og passiv, motionist og konkurrencesvømmer, eller ændre discipliner. | ❌
