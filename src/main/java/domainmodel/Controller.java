@@ -73,6 +73,13 @@ public class Controller {
     public int getExpectedAnnualIncome() {
         return cashier.calculateExpectedAnnualIncome(getMembers(), LocalDate.now());
     }
+    public int getPaidIncome() {
+        return cashier.calculatePaidIncome(getMembers(), LocalDate.now());
+    }
+
+    public int getUnpaidIncome() {
+        return cashier.calculateUnpaidIncome(getMembers(), LocalDate.now());
+    }
 
     public List<Member> getMembersInArrears() {
         return cashier.getMembersInArrears(getMembers());

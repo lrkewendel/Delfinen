@@ -30,4 +30,26 @@ public class Cashier {
     public int calculateMembershipFee(Member member, LocalDate date) {
         return member.calculateFee(date);
     }
+
+    public int calculatePaidIncome(List<Member> members, LocalDate date) {
+        int total = 0;
+
+        for (Member member : members) {
+            if (member.isPaid()) {
+                total += member.calculateFee(date);
+            }
+        }
+        return total;
+    }
+
+    public int calculateUnpaidIncome(List<Member> members, LocalDate date) {
+        int total = 0;
+
+        for (Member member : members) {
+            if (!member.isPaid()) {
+                total += member.calculateFee(date);
+            }
+        }
+        return total;
+    }
 }
