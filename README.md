@@ -13,8 +13,8 @@
 
 
 # Start program
-Sådan starter du programmet:
-Du skal finde klassen 'Main' - derefter tryk "Run 'Main'"
+*Sådan starter du programmet:*
+Du skal finde klassen `Main` - derefter tryk `Run 'Main`
 Derefter vil du få en flot menu frem, hvorved du kan slå dig løs i programmet..
 
 # Krav
@@ -42,8 +42,8 @@ Derefter vil du få en flot menu frem, hvorved du kan slå dig løs i programmet
 | U2 | Formanden kan melde et medlem ud. | ❌
 | U3 | Kassereren kan starte et nyt kontingentår, så alle står som ikke-betalt igen. | ❌
 | U4 | Hvert hold har en træner, hvis navn vises på holdoversigten. | ❌
-| U5 | Top 5 regnes ud fra den bedste af både trænings- og stævnetider. | ❌
+| U5 | Top 5 regnes ud fra den bedste af både trænings- og stævnetider. | ✅ 
 | U6 | Formanden kan søge efter et medlem på navn. | ❌
 | U7 | Medlemslisten kan sorteres efter navn, alder eller medlemsnummer. | ❌
 | U8 | Brugeren vælger rolle ved opstart og ser kun sin egen menu. | ✅ 
-| U9 | Kassereren kan se, hvor meget der er indbetalt indtil nu, og hvor meget der mangler. | ❌
+| U9 | Kassereren kan se, hvor meget der er indbetalt indtil nu, og hvor meget der mangler. | 🤏
