@@ -700,28 +700,42 @@ public class UserInterface {
             return;
         }
         out.println("\nMedlemsoversigt:");
-        out.printf("%-6s %-25s %-6s %-8s %-10s %s%n",
+        out.printf("%-6s %-25s %-6s %-13s %-11s %-22s %-10s %s%n",
                 "ID",
                 "Navn",
                 "Alder",
-                "Status",
+                "Aldersgruppe",
+                "Medlemskab",
+                "Aktivitetsform",
                 "Telefon",
                 "E-mail");
 
-        out.println("-".repeat(90));
+        out.println("-".repeat(130));
 
-        for(Member member : members){
-            String status = member.isActive() ? "Aktiv" : "Passiv";
+        for(Member member : members) {
+            int age = member.getAge();
+            String ageGroup = age < 18 ? "Junior" : "Senior";
+            String membership = member.isActive() ? "Aktiv" : "Passiv";
 
-            out.printf("%-6d %-25s %-6d %-8s %-10d %s%n",
+            String activityForm;
+            if (!member.isActive()) {
+                activityForm = "-";
+            }
+            else if (member.getActivityType() == ActivityType.COMPETITIVE) {
+                activityForm = "Konkurrencesvømmer";
+            }
+            else {
+                activityForm = "Motionist";
+            }
+            out.printf("%-6d %-25s %-6d %-13s %-11s %-22s %-10d %s%n",
             member.getiD(),
             member.getName(),
-            member.getAge(),
-            status,
+            age,
+            ageGroup,
+            membership,
+            activityForm,
             member.getPhone(),
-            member.getEmail()
-
-            );
+            member.getEmail());
         }
         out.println("\nAntal medlemmer: " + members.size());
     }
