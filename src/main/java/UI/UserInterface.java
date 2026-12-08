@@ -71,15 +71,17 @@ public class UserInterface {
         while (true) {
             System.out.println("Formand:");
             System.out.println("1. Opret medlem");
+            System.out.println("2. Se medlemsoversigt");
             System.out.println("0. Tilbage til hovedmenu");
 
             String choice = scanner.nextLine().trim();
             switch (choice) {
                 case "1" -> createMember();
+                case "2" -> showMembers();
                 case "0" -> {
                     return;
                 }
-                default -> System.out.println("Ugyldigt input. Vælg 0 eller 1");
+                default -> System.out.println("Ugyldigt input. Vælg 0, 1 eller 2");
             }
         }
     }
@@ -564,5 +566,41 @@ public class UserInterface {
     private void showExpectedAnnualIncome() {
         int total = controller.getExpectedAnnualIncome();
         System.out.println("Den totale forventede indtægt for kontingenter er " + total + " kr.");
+    }
+    private void showMembers(){
+        printMembers(controller.getMembers(), System.out);
+    }
+
+    public static void printMembers(List<Member> members, java.io.PrintStream out) {
+
+        if(members.isEmpty()){
+            out.println("Der er ingen medlemmer endnu");
+            return;
+        }
+        out.println("\nMedlemsoversigt:");
+        out.printf("%-6s %-25s %-6s %-8s %-10s %s%n",
+                "ID",
+                "Navn",
+                "Alder",
+                "Status",
+                "Telefon",
+                "E-mail");
+
+        out.println("-".repeat(90));
+
+        for(Member member : members){
+            String status = member.isActive() ? "Aktiv" : "Passiv";
+
+            out.printf("%-6d %-25s %-6d %-8s %-10d %s%n",
+            member.getiD(),
+            member.getName(),
+            member.getAge(),
+            status,
+            member.getPhone(),
+            member.getEmail()
+
+            );
+        }
+        out.println("\nAntal medlemmer: " + members.size());
     }
 }
