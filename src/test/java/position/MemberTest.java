@@ -38,6 +38,7 @@ class MemberTest {
     private Member passiveYoungMember;
     private Member passiveAdultMember;
     private Member passiveOlderMember;
+    private AthleteMember competitiveMember;
 
     @BeforeEach
     void setUp() {
@@ -50,6 +51,8 @@ class MemberTest {
         passiveAdultMember = new Member(30,"Voksen passiv", LocalDate.of(1996, 11, 22), "Testvej 4", "passivvoksen@example.com", 12345678, false, Discipline.CRAWL,0);
 
         passiveOlderMember = new Member(60,"Ældre passiv", LocalDate.of(1966, 11, 22), "Testvej 5", "passivældre@example.com", 12345678, false, Discipline.CRAWL,0);
+
+        competitiveMember = new AthleteMember(20, "Konkurrence Test", LocalDate.of(2000, 1, 1), "Testvej 6", "konkurrence@example.com", 12345678, true, Discipline.CRAWL, 0, 0, null, 0);
     }
 
     @Test
@@ -161,20 +164,19 @@ class MemberTest {
 
     @Test
     void overviewShowsMemberDetailsAndCorrectStatus() {
-        String output = getOverviewOutput(List.of(youngMember, passiveAdultMember));
+// Arrange
+        List<Member> members = List.of(youngMember, passiveAdultMember, competitiveMember);
+        String youngAgeGroup = youngMember.getAge() < 18 ? "Junior" : "Senior";
 
-        // Sammenlign indholdet uden at afhænge af kolonnernes bredde.
-        List<String> rows = output.lines()
-                .map(line -> line.strip().replaceAll("\\s+", " "))
-                .toList();
+        // Act
+        String output = getOverviewOutput(members);
+        List<String> rows = output.lines().map(line -> line.strip().replaceAll("\\s+", " ")).toList();
 
-        assertTrue(rows.contains("ID Navn Alder Status Telefon E-mail"));
-        assertTrue(rows.contains("18 Ung aktiv " + youngMember.getAge()
-                + " Aktiv 12345678 ung@example.com"));
-        assertTrue(rows.contains("30 Voksen passiv " + passiveAdultMember.getAge()
-                + " Passiv 12345678 passivvoksen@example.com"));
-        assertEquals(1, rows.stream().filter(row -> row.startsWith("18 ")).count());
-        assertEquals(1, rows.stream().filter(row -> row.startsWith("30 ")).count());
+        // Assert
+        assertTrue(rows.contains("ID Navn Alder Aldersgruppe Medlemskab Aktivitetsform Telefon E-mail"));
+        assertEquals(1, rows.stream().filter(row -> row.equals("18 Ung aktiv " + youngMember.getAge() + " " + youngAgeGroup + " Aktiv Motionist 12345678 ung@example.com")).count());
+        assertEquals(1, rows.stream().filter(row -> row.equals("30 Voksen passiv " + passiveAdultMember.getAge() + " Senior Passiv -" + " 12345678 passivvoksen@example.com")).count());
+        assertEquals(1, rows.stream().filter(row -> row.equals("20 Konkurrence Test " + competitiveMember.getAge() + " Senior Aktiv Konkurrencesvømmer" + " 12345678 konkurrence@example.com")).count());
     }
 
     @Test
